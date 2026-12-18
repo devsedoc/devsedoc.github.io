@@ -594,18 +594,20 @@ section[id] { scroll-margin-top: 72px; }
 
 
 /* -----------------------------------------------------------------
-   9. SKILLS: four sticky notes with different tilts
+   9. SKILLS: six sticky notes (3 per row) with different tilts
    ----------------------------------------------------------------- */
 .skills {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 32px 28px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 40px 28px;
   align-items: start;
 }
 .skill-note:nth-child(1) { --tilt: -2deg; }
 .skill-note:nth-child(2) { --tilt: 1.5deg; margin-top: 18px; }
 .skill-note:nth-child(3) { --tilt: -1deg; }
-.skill-note:nth-child(4) { --tilt: 2deg; margin-top: 10px; }
+.skill-note:nth-child(4) { --tilt: 1.8deg; margin-top: 10px; }
+.skill-note:nth-child(5) { --tilt: -1.5deg; }
+.skill-note:nth-child(6) { --tilt: 2deg; margin-top: 16px; }
 
 .skill-note li {
   font-size: clamp(1.15rem, 1.8vw, 1.375rem);

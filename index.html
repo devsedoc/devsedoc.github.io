@@ -7,7 +7,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Devang Sharma | Full-Stack Web Developer</title>
-  <meta name="description" content="Portfolio of Devang Sharma, a 5th semester Computer Science student and full-stack web developer (React, Node.js, Express, MongoDB) looking for a remote full-stack internship.">
+  <meta name="description" content="Portfolio of Devang Sharma, a 5th semester Computer Science and Business Systems student and full-stack web developer (React, TypeScript, Node.js, MongoDB) looking for a remote full-stack internship.">
   <meta name="author" content="Devang Sharma">
   <meta name="color-scheme" content="dark light">
 
@@ -76,13 +76,15 @@
 
           <p class="hero__tagline">I build web apps, front to back.</p>
           <p class="hero__role">
-            Full-stack developer working with React, Node.js, Express and MongoDB.
-            5th semester CS student, looking for a remote full-stack internship.
+            Full-stack developer working with React, TypeScript, Node.js, Express
+            and MongoDB, with the Gemini API wired into a live React app.
+            5th semester CS and Business Systems student, looking for a remote
+            full-stack internship.
           </p>
 
           <div class="hero__actions">
             <a class="btn btn--sticker" href="#projects">View Projects</a>
-            <a class="btn btn--paper" href="https://drive.google.com/file/d/1J-Y6T7MGhTPacxCkJWbF-gRKC-wsZ6fQ/view?usp=sharing" target="_blank" rel="noopener noreferrer">
+            <a class="btn btn--paper" href="https://drive.google.com/file/d/1S_Kn_4mSB1bEER8DArTwMffXhNS050Y7/view?usp=sharing" target="_blank" rel="noopener noreferrer">
               Resume <span aria-hidden="true">&#8599;</span>
               <span class="visually-hidden">(opens in a new tab)</span>
             </a>
@@ -96,11 +98,11 @@
           <dl class="facts">
             <div>
               <dt>currently</dt>
-              <dd>5th semester, Computer Science</dd>
+              <dd>5th semester, Computer Science and Business Systems, DSCE Bengaluru</dd>
             </div>
             <div>
               <dt>stack</dt>
-              <dd>React, Redux Toolkit, Node.js, Express, MongoDB</dd>
+              <dd>React, TypeScript, Redux Toolkit, Node.js, Express, MongoDB</dd>
             </div>
             <div>
               <dt>learning</dt>
@@ -129,15 +131,15 @@
         <div class="card about">
           <span class="tape tape--left" aria-hidden="true"></span>
           <p class="about__lead">
-            I'm Devang, a 5th semester CS student who builds web apps from the
-            front end all the way to the database.
+            I'm Devang, a 5th semester CS and Business Systems student who builds
+            web apps from the front end all the way to the database.
           </p>
           <p>
             I like reading a codebase end to end. On Learnloop I followed signup
             from the React form, through the Express API, into MongoDB, and found
             security bugs on the way.
           </p>
-          <p>Right now I'm learning Python full stack.</p>
+          <p>I use AI coding tools daily, and right now I'm learning Python full stack.</p>
         </div>
       </div>
     </section>
@@ -169,18 +171,19 @@
               <div class="project__body">
                 <div class="project__main">
                   <p class="project__desc">
-                    A MERN course platform where instructors create courses and
-                    students buy and watch them. It has OTP signup, JWT auth with
-                    cookies, Razorpay payments and Cloudinary uploads. I built it
-                    while following a MERN course, then redesigned and extended it
-                    on my own.
+                    A MERN course platform with separate student and instructor
+                    roles: course creation, enrollment, progress tracking and
+                    ratings. It has OTP signup, JWT auth with cookies, Razorpay
+                    payments and Cloudinary uploads. I built it while following a
+                    MERN course, then redesigned and extended it on my own.
                   </p>
 
                   <h4 class="card__label">what I did</h4>
                   <ul class="checklist">
-                    <li>Traced the full signup flow (OTP email, bcrypt hashing, JWT login) across the React frontend, Express API and MongoDB.</li>
-                    <li>Fixed the deployment setup, including the mail, Cloudinary and Razorpay environment variables on Render and locally.</li>
-                    <li>Found security bugs in the original project, like password hashes being sent in API responses and a faulty instructor approval check.</li>
+                    <li>Added AI drafting to the course editor: an instructor-only Express route sends the course title to the Gemini API and gets back a description and learning points as schema-validated JSON. The API key stays on the server.</li>
+                    <li>Traced the full signup flow (OTP email, bcrypt hashing, JWT login) across the React frontend, Express API and MongoDB, plus the role-based middleware that protects instructor and student routes.</li>
+                    <li>Fixed the deployment setup on Vercel and Render, verified Razorpay checkout on the server with HMAC, and moved email to the Gmail API after Render blocked SMTP ports.</li>
+                    <li>Found and fixed security bugs in the original project, like password hashes being sent in API responses and a faulty instructor approval check.</li>
                     <li>Redesigned every page, made the course player work on phones, and fixed bugs in the forms, checkout and catalogue API.</li>
                   </ul>
                 </div>
@@ -188,10 +191,13 @@
                 <div class="project__meta">
                   <ul class="tags" aria-label="Tech used">
                     <li>React</li>
+                    <li>Redux Toolkit</li>
+                    <li>Tailwind CSS</li>
                     <li>Node.js</li>
                     <li>Express</li>
                     <li>MongoDB</li>
                     <li>JWT</li>
+                    <li>Gemini API</li>
                     <li>Razorpay</li>
                     <li>Cloudinary</li>
                   </ul>
@@ -213,7 +219,7 @@
 
             <!-- Margin note with a hand-drawn arrow pointing at the card -->
             <p class="note project__note" aria-hidden="true">
-              found the security bugs in this one!
+              fixed the security bugs, added Gemini AI!
               <svg class="arrow" viewBox="0 0 80 60" focusable="false">
                 <path d="M74 8 C 56 4, 26 12, 12 44" />
                 <path d="M12 44 L 26 40 M12 44 L 16 29" />
@@ -241,7 +247,8 @@
 
                   <h4 class="card__label">what I did</h4>
                   <ul class="checklist">
-                    <li>Built a keyboard-friendly city search with debounced suggestions.</li>
+                    <li>Built the city search as a keyboard-navigable ARIA combobox with debounced autocomplete.</li>
+                    <li>Added clear error states for city not found, network failure and location denied.</li>
                     <li>Saved favourites, recent searches and the &deg;C/&deg;F choice in localStorage.</li>
                     <li>Wrote unit tests with Vitest and deployed it with GitHub Actions to GitHub Pages.</li>
                   </ul>
@@ -254,6 +261,7 @@
                     <li>Vite</li>
                     <li>Vitest</li>
                     <li>Open-Meteo API</li>
+                    <li>Geolocation API</li>
                   </ul>
                   <ul class="project__links">
                     <li>
@@ -347,11 +355,25 @@
         <div class="skills">
           <div class="card skill-note">
             <span class="tape" aria-hidden="true"></span>
+            <h3 class="card__label">languages</h3>
+            <ul>
+              <li>JavaScript</li>
+              <li>TypeScript</li>
+              <li>Python</li>
+              <li>C++</li>
+            </ul>
+            <p class="note skill-note__extra" aria-hidden="true">learning Python full stack</p>
+          </div>
+
+          <div class="card skill-note">
+            <span class="tape" aria-hidden="true"></span>
             <h3 class="card__label">frontend</h3>
             <ul>
               <li>React</li>
               <li>Redux Toolkit</li>
-              <li>JavaScript</li>
+              <li>React Router</li>
+              <li>Tailwind CSS</li>
+              <li>Vite</li>
               <li>HTML</li>
               <li>CSS</li>
             </ul>
@@ -362,8 +384,9 @@
             <h3 class="card__label">backend</h3>
             <ul>
               <li>Node.js</li>
-              <li>Express</li>
-              <li>JWT auth</li>
+              <li>Express.js</li>
+              <li>REST APIs</li>
+              <li>JWT authentication</li>
             </ul>
           </div>
 
@@ -372,19 +395,31 @@
             <h3 class="card__label">database</h3>
             <ul>
               <li>MongoDB</li>
+              <li>Mongoose</li>
             </ul>
-            <p class="note skill-note__extra" aria-hidden="true">next up: Python full stack</p>
           </div>
 
           <div class="card skill-note">
             <span class="tape" aria-hidden="true"></span>
-            <h3 class="card__label">tools</h3>
+            <h3 class="card__label">AI</h3>
             <ul>
+              <li>Gemini API</li>
+              <li>LLM integration</li>
+              <li>Structured JSON outputs</li>
+              <li>Prompt engineering</li>
+              <li>AI coding tools</li>
+            </ul>
+          </div>
+
+          <div class="card skill-note">
+            <span class="tape" aria-hidden="true"></span>
+            <h3 class="card__label">testing &amp; tools</h3>
+            <ul>
+              <li>Vitest</li>
+              <li>Git</li>
               <li>GitHub</li>
-              <li>Render</li>
               <li>Vercel</li>
-              <li>Cloudinary</li>
-              <li>Razorpay</li>
+              <li>Render</li>
             </ul>
           </div>
         </div>
@@ -412,7 +447,7 @@
         <ul class="contact__links">
           <li><a class="btn btn--paper" href="https://github.com/devsedoc" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">&#8599;</span><span class="visually-hidden"> (opens in a new tab)</span></a></li>
           <li><a class="btn btn--paper" href="https://www.linkedin.com/in/devangsharmaa/" target="_blank" rel="noopener noreferrer">LinkedIn <span aria-hidden="true">&#8599;</span><span class="visually-hidden"> (opens in a new tab)</span></a></li>
-          <li><a class="btn btn--paper" href="https://drive.google.com/file/d/1J-Y6T7MGhTPacxCkJWbF-gRKC-wsZ6fQ/view?usp=sharing" target="_blank" rel="noopener noreferrer">Resume <span aria-hidden="true">&#8599;</span><span class="visually-hidden"> (opens in a new tab)</span></a></li>
+          <li><a class="btn btn--paper" href="https://drive.google.com/file/d/1S_Kn_4mSB1bEER8DArTwMffXhNS050Y7/view?usp=sharing" target="_blank" rel="noopener noreferrer">Resume <span aria-hidden="true">&#8599;</span><span class="visually-hidden"> (opens in a new tab)</span></a></li>
         </ul>
       </div>
     </section>
