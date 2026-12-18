@@ -17,6 +17,7 @@
     11. Footer
     12. Responsive tweaks
     13. Reduced motion
+    14. Chat assistant
    ================================================================= */
 
 
@@ -780,4 +781,222 @@ section[id] { scroll-margin-top: 72px; }
 @media (prefers-reduced-motion: reduce) {
   .card,
   .btn { transition: none; }
+}
+
+
+/* -----------------------------------------------------------------
+   14. CHAT ASSISTANT
+   A marigold sticker button in the corner opens a taped paper card.
+   Hidden until chat.js has an endpoint (the HTML has the hidden
+   attribute; chat.js removes it).
+   ----------------------------------------------------------------- */
+
+/* The marigold focus ring is too faint on cream paper; use ink there */
+.card :focus-visible { outline-color: var(--paper-ink); }
+
+.chat {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 14px;
+  pointer-events: none;         /* only the button and panel take clicks */
+}
+.chat[hidden],
+.chat__panel[hidden] { display: none; }
+.chat > * { pointer-events: auto; }
+
+/* Keep the footer's last line clear of the corner button */
+.has-chat .site-footer { padding-bottom: 64px; }
+
+/* Launcher: a sticker, like the page's other buttons */
+.chat__launcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.65em 1.1em;
+  border: 2px solid var(--paper-ink);
+  border-radius: 4px;
+  background: var(--sticker);
+  color: var(--sticker-ink);
+  font-family: var(--font-head);
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 8px 16px -8px rgba(0, 0, 0, 0.6);
+  transform: rotate(-2deg);
+  transition: transform 0.2s ease;
+}
+.chat__launcher:hover { transform: rotate(0deg) translateY(-2px); }
+
+/* Panel: a paper card, not tilted so the text stays easy to read */
+.chat__panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(390px, calc(100vw - 32px));
+  max-height: min(620px, calc(100vh - 110px));
+  padding: 20px 18px 14px;
+  --tilt: 0deg;
+}
+.chat__panel:hover,
+.chat__panel:focus-within { transform: none; }
+
+.chat__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.chat__title {
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+.chat__sub {
+  margin-top: 4px;
+  color: var(--paper-muted);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+.chat__close {
+  flex: none;
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: var(--paper-muted);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.chat__close:hover { color: var(--paper-ink); }
+
+/* Conversation */
+.chat__log {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1 1 auto;
+  min-height: 140px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.chat__msg { max-width: 92%; }
+.chat__msg--user { align-self: flex-end; }
+.chat__msg--assistant { align-self: flex-start; }
+
+.chat__who {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--paper-muted);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+}
+.chat__msg--user .chat__who { text-align: right; }
+
+.chat__text {
+  padding: 8px 12px;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  white-space: pre-wrap;        /* keeps the line breaks in a list */
+  overflow-wrap: anywhere;
+}
+.chat__msg--user .chat__text {
+  background: var(--sticker);
+  color: var(--sticker-ink);
+  border-radius: 4px 4px 0 4px;
+}
+.chat__msg--assistant .chat__text {
+  border: 1.5px dashed var(--paper-rule);
+  border-radius: 4px 4px 4px 0;
+}
+.chat__msg.is-pending .chat__text { color: var(--paper-muted); font-style: italic; }
+.chat__msg.is-error .chat__text { border-style: solid; border-color: var(--paper-accent); }
+
+.chat__text a {
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-decoration-color: var(--paper-accent);
+  text-underline-offset: 3px;
+  font-weight: 600;
+}
+.chat__text a:hover { color: var(--paper-accent); }
+
+/* Starter questions: little outlined stickers, like the tech tags */
+.chat__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.chat__chips[hidden] { display: none; }
+.chat__chips button {
+  padding: 4px 10px;
+  border: 1.5px solid var(--paper-ink);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--paper-ink);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+.chat__chips button:hover { background: var(--sticker); }
+
+.chat__form {
+  display: flex;
+  gap: 8px;
+}
+.chat__form input {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0.6em 0.75em;
+  border: 2px solid var(--paper-ink);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--paper-ink);
+  font: inherit;
+  font-size: 1rem;              /* 16px+ stops iPhones zooming in on focus */
+}
+.chat__form input::placeholder { color: var(--paper-muted); opacity: 1; }
+
+.chat__send {
+  flex: none;
+  padding: 0.6em 1em;
+  border: 2px solid var(--paper-ink);
+  border-radius: 4px;
+  background: var(--sticker);
+  color: var(--sticker-ink);
+  font-family: var(--font-head);
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.chat__send:disabled { opacity: 0.55; cursor: progress; }
+
+.chat__note {
+  color: var(--paper-muted);
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+/* Phones: a wider panel and a little closer to the edge */
+@media (max-width: 560px) {
+  .chat { right: 12px; bottom: 12px; }
+  .chat__panel {
+    width: calc(100vw - 24px);
+    max-height: calc(100vh - 84px);
+  }
+  .chat__log { min-height: 120px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chat__launcher,
+  .chat__chips button { transition: none; }
 }

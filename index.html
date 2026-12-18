@@ -476,5 +476,51 @@
       <a href="#top">back to top &uarr;</a>
     </div>
   </footer>
+
+  <!-- ============================================================
+       CHAT ASSISTANT
+       Stays hidden until chat.js has an ENDPOINT to talk to, so it
+       costs nothing while it is switched off.
+       ============================================================ -->
+  <div class="chat" id="chat" hidden>
+    <section class="card chat__panel" id="chat-panel" role="dialog" aria-labelledby="chat-title" hidden>
+      <span class="tape tape--right" aria-hidden="true"></span>
+
+      <header class="chat__head">
+        <div>
+          <h2 class="chat__title" id="chat-title">Ask my AI</h2>
+          <p class="chat__sub">An AI assistant that knows Devang's work. It can be wrong.</p>
+        </div>
+        <button class="chat__close" id="chat-close" type="button" aria-label="Close chat">close</button>
+      </header>
+
+      <!-- Messages appear here. role="log" makes screen readers read new ones. -->
+      <div class="chat__log" id="chat-log" role="log" aria-live="polite" aria-relevant="additions text"></div>
+
+      <!-- Starter questions; hidden after the first message -->
+      <div class="chat__chips" id="chat-chips">
+        <button type="button">What has Devang built?</button>
+        <button type="button">How does the AI feature in Learnloop work?</button>
+        <button type="button">Is he open to remote internships?</button>
+      </div>
+
+      <form class="chat__form" id="chat-form">
+        <label class="visually-hidden" for="chat-input">Your question</label>
+        <input id="chat-input" name="question" type="text" maxlength="500" autocomplete="off" placeholder="Ask about Devang">
+        <button class="chat__send" id="chat-send" type="submit">Send</button>
+      </form>
+
+      <p class="chat__note">Your question is sent to a server that uses Google's Gemini. Please don't share personal details.</p>
+    </section>
+
+    <button class="chat__launcher" id="chat-launcher" type="button" aria-expanded="false" aria-controls="chat-panel">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+        <path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+      </svg>
+      <span>Ask my AI</span>
+    </button>
+  </div>
+
+  <script src="chat.js"></script>
 </body>
 </html>
