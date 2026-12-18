@@ -623,6 +623,32 @@ section[id] { scroll-margin-top: 72px; }
   transform: rotate(-3deg);
 }
 
+/* The AI note is printed on a marigold card instead of paper */
+.skill-note--ai {
+  background: var(--sticker);
+  color: var(--sticker-ink);
+}
+.skill-note--ai .card__label,
+.skill-note--ai .skill-note__extra { color: var(--sticker-ink); }
+.skill-note--ai .tape { background: rgba(244, 241, 234, 0.7); }
+
+/* "AI inside" sticker on the Learnloop card */
+.ai-sticker {
+  position: absolute;
+  top: -12px;
+  right: 24px;
+  padding: 4px 12px;
+  background: var(--sticker);
+  color: var(--sticker-ink);
+  border: 2px solid var(--paper-ink);
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  transform: rotate(5deg);
+  box-shadow: 0 6px 12px -6px rgba(0, 0, 0, 0.5);
+}
+
 
 /* -----------------------------------------------------------------
    10. CONTACT
