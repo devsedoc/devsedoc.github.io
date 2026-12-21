@@ -29,7 +29,7 @@
   // exactly as it did before.
   var ENDPOINT = "";
 
-  var EMAIL = "devangsharma200623@gmail.com";
+  var EMAIL = "devaangsharmaa@gmail.com";
   var MAX_HISTORY = 7;     // messages sent with each question (the server allows 8)
   var TIMEOUT_MS = 25000;  // give up waiting after this long
   var GREETING =
