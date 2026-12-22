@@ -111,7 +111,7 @@
             </div>
             <div>
               <dt>learning</dt>
-              <dd>Python full stack</dd>
+              <dd>Next.js, PostgreSQL</dd>
             </div>
             <div>
               <dt>looking for</dt>
@@ -147,7 +147,8 @@
           <p>
             I put LLMs inside apps (the Gemini API, with schema-validated JSON
             output), I use AI coding tools every day, and right now I'm learning
-            Python full stack.
+            Next.js and PostgreSQL. I've also started contributing to open source,
+            with a bug fix for Sugar Labs' Music Blocks under review.
           </p>
         </div>
       </div>
@@ -162,7 +163,7 @@
         <header class="section__head">
           <span class="num-sticker">03</span>
           <h2 class="section__title" id="projects-title">Things I've built</h2>
-          <p class="note" aria-hidden="true">(3 of them, all live)</p>
+          <p class="note" aria-hidden="true">(4 of them, all live)</p>
         </header>
 
         <ol class="projects">
@@ -238,13 +239,75 @@
             </p>
           </li>
 
-          <!-- Project: Skycast (note sits on the other side) -->
+          <!-- Project: ModelThrift (note sits on the other side) -->
           <li class="project project--flip">
-            <article class="card project__card" aria-labelledby="p2-title">
+            <article class="card project__card" aria-labelledby="p4-title">
               <span class="tape tape--right" aria-hidden="true"></span>
 
               <div class="project__top">
                 <span class="project__num">03.2</span>
+                <h3 class="project__title" id="p4-title">ModelThrift</h3>
+              </div>
+
+              <div class="project__body">
+                <div class="project__main">
+                  <p class="project__desc">
+                    Shows teams what they spend on LLM APIs each month and how much
+                    cheaper models, caching, batching and routing would save, using
+                    list prices for 25 models from 6 providers. Built with Next.js,
+                    TypeScript and Postgres, with help from AI coding tools.
+                  </p>
+
+                  <h4 class="card__label">what I did</h4>
+                  <ul class="checklist">
+                    <li>Built a plain-English box: describe how your team uses AI and the Gemini API fills in the form, checked against a schema, with guessed values marked. The form still works if the AI fails.</li>
+                    <li>Fixed the AI giving different bills for the same description ($2,182, $2,475 and $847) by tightening the prompt and moving the token maths into code.</li>
+                    <li>Added shareable reports saved in Postgres, emailed reports, and a $5 daily cap on AI spending.</li>
+                    <li>Wrote 123 tests (114 unit, 9 in the browser) that run in CI on every push.</li>
+                  </ul>
+                </div>
+
+                <div class="project__meta">
+                  <ul class="tags" aria-label="Tech used">
+                    <li>Next.js</li>
+                    <li>TypeScript</li>
+                    <li>PostgreSQL</li>
+                    <li>Gemini API</li>
+                    <li>Vitest</li>
+                    <li>Vercel</li>
+                  </ul>
+                  <ul class="project__links">
+                    <li>
+                      <a href="https://modelthrift.vercel.app" target="_blank" rel="noopener noreferrer">
+                        live site <span aria-hidden="true">&#8599;</span><span class="visually-hidden">: ModelThrift (opens in a new tab)</span>
+                      </a>
+                    </li>
+                    <li>
+                      <a href="https://github.com/devsedoc/llm-cost-optimizer" target="_blank" rel="noopener noreferrer">
+                        code <span aria-hidden="true">&#8599;</span><span class="visually-hidden">: ModelThrift on GitHub (opens in a new tab)</span>
+                      </a>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </article>
+
+            <p class="note project__note" aria-hidden="true">
+              same text, 3 different bills. fixed it!
+              <svg class="arrow" viewBox="0 0 80 60" focusable="false">
+                <path d="M74 8 C 56 4, 26 12, 12 44" />
+                <path d="M12 44 L 26 40 M12 44 L 16 29" />
+              </svg>
+            </p>
+          </li>
+
+          <!-- Project: Skycast -->
+          <li class="project">
+            <article class="card project__card" aria-labelledby="p2-title">
+              <span class="tape" aria-hidden="true"></span>
+
+              <div class="project__top">
+                <span class="project__num">03.3</span>
                 <h3 class="project__title" id="p2-title">Skycast</h3>
               </div>
 
@@ -299,13 +362,13 @@
             </p>
           </li>
 
-          <!-- Project: DevDetective -->
-          <li class="project">
+          <!-- Project: DevDetective (note sits on the other side) -->
+          <li class="project project--flip">
             <article class="card project__card" aria-labelledby="p3-title">
-              <span class="tape" aria-hidden="true"></span>
+              <span class="tape tape--right" aria-hidden="true"></span>
 
               <div class="project__top">
-                <span class="project__num">03.3</span>
+                <span class="project__num">03.4</span>
                 <h3 class="project__title" id="p3-title">DevDetective</h3>
               </div>
 
@@ -387,7 +450,7 @@
               <li>Python</li>
               <li>C++</li>
             </ul>
-            <p class="note skill-note__extra" aria-hidden="true">learning Python full stack</p>
+            <p class="note skill-note__extra" aria-hidden="true">learning Next.js and PostgreSQL</p>
           </div>
 
           <div class="card skill-note">
