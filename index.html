@@ -76,7 +76,7 @@
         <h2 id="about-title">I'm from Agra, and I came to Bengaluru to study</h2>
         <p>I'm in my third year of Computer Science and Business Systems at DSCE. If I lived on this roof, this would be my room: cricket and football, music, games, and a shelf of anime, films and books. The little Taj on the shelf is for home.</p>
         <p>I like reading a codebase end to end. On Learnloop I followed signup from the React form, through the Express API, into MongoDB, and found security bugs on the way.</p>
-        <p>I use AI coding tools every day and put the Gemini API inside my own apps. Right now I'm learning Next.js and PostgreSQL.</p>
+        <p>I use AI coding tools every day and put the Gemini API inside my own apps. Right now I'm learning Next.js and PostgreSQL, and fixing bugs in <a href="#open-source">Music Blocks</a>, an open-source app.</p>
         <div class="toy toy--cricket" data-toy="cricket">
           <p class="toy__say" aria-live="polite">Fancy a game? Bowl, then hit it just before it reaches the stumps.</p>
           <button class="btn btn--toy" type="button">Bowl</button>
@@ -107,7 +107,7 @@
             <h3>What I did on it</h3>
             <ul class="did">
               <li><b>AI drafting</b> An instructor-only Express route sends the course title to the Gemini API and gets back a description and learning points as schema-validated JSON. The API key stays on the server.</li>
-              <li><b>Security</b> Found and fixed bugs in the original project, like password hashes sent in API responses and a faulty instructor approval check.</li>
+              <li><b>Security</b> Closed holes in the original project: anyone could sign up as an admin or delete a course without logging in, course videos were open to people who hadn't enrolled, and the API sent back password hashes.</li>
               <li><b>Signup, traced</b> OTP email, bcrypt hashing and JWT login across React, Express and MongoDB, plus the role-based middleware that protects student and instructor routes.</li>
               <li><b>Deployment</b> Fixed it on Vercel and Render, verified Razorpay checkout on the server with HMAC, and moved email to the Gmail API after Render blocked SMTP ports.</li>
               <li><b>Redesign</b> Every page, a course player that works on phones, and fixes to the forms, checkout and catalogue API.</li>
@@ -219,13 +219,13 @@
       <!-- FIRST FLOOR: Music Blocks, a music room -->
       <section class="stop" id="open-source" data-stop="music" aria-labelledby="t-music">
         <div class="say">
-          <h2 id="t-music">Open source, under review</h2>
-          <p>Fixes for Music Blocks, the Sugar Labs app that teaches programming through music.</p>
+          <h2 id="t-music">Open source, first fix merged</h2>
+          <p>My first fix is now part of Music Blocks, the Sugar Labs app that teaches programming through music. Three more are under review.</p>
           <ul class="prs">
+            <li><a href="https://github.com/sugarlabs/musicblocks/pull/11484" target="_blank" rel="noopener noreferrer"><b>Merged:</b> stop a note check from crashing on numbers<span class="visually-hidden"> (opens in a new tab)</span></a></li>
             <li><a href="https://github.com/sugarlabs/musicblocks/pull/11543" target="_blank" rel="noopener noreferrer">Show the shortcut letter on keys that looked blank<span class="visually-hidden"> (opens in a new tab)</span></a></li>
             <li><a href="https://github.com/sugarlabs/musicblocks/pull/11547" target="_blank" rel="noopener noreferrer">Translate the chord presets that stayed in English<span class="visually-hidden"> (opens in a new tab)</span></a></li>
             <li><a href="https://github.com/sugarlabs/musicblocks/pull/11591" target="_blank" rel="noopener noreferrer">Keep long translated labels inside their blocks<span class="visually-hidden"> (opens in a new tab)</span></a></li>
-            <li><a href="https://github.com/sugarlabs/musicblocks/pull/11484" target="_blank" rel="noopener noreferrer">Stop a note check from crashing on numbers<span class="visually-hidden"> (opens in a new tab)</span></a></li>
           </ul>
           <div class="toy" data-toy="piano">
             <p class="toy__say" aria-live="polite">The last three white keys had no letter. Click the piano, or type A to K to play it.</p>
@@ -246,7 +246,7 @@
           <div><dt>Backend</dt><dd>Node.js, Express.js, REST APIs, JWT authentication</dd></div>
           <div><dt>Database</dt><dd>MongoDB, Mongoose. Learning PostgreSQL</dd></div>
           <div><dt>Languages</dt><dd>JavaScript, TypeScript, Python, C++</dd></div>
-          <div><dt>Tools</dt><dd>Vitest, Git and GitHub, Vercel, Render. Learning Next.js</dd></div>
+          <div><dt>Tools</dt><dd>Vitest, Jest, Git and GitHub, GitHub Actions, Vercel, Render. Learning Next.js</dd></div>
         </dl>
         <p class="small-start">I started small, with <a href="https://github.com/devsedoc/razorpayClone" target="_blank" rel="noopener noreferrer">a copy of the Razorpay page</a>, <a href="https://github.com/devsedoc/tictactoe" target="_blank" rel="noopener noreferrer">tic-tac-toe</a> and <a href="https://github.com/devsedoc/password-generator" target="_blank" rel="noopener noreferrer">a password generator</a>.</p>
       </div>
