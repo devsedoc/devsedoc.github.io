@@ -1,1002 +1,215 @@
 /* =================================================================
-   Devang Sharma portfolio stylesheet
-   Look: a scrapbook / zine. Dark desk, cream paper cards held on
-   with yellow tape, handwritten margin notes, sticker buttons.
+   Devang Sharma portfolio: "The building"
+   The scene is a fixed canvas; the page scrolls over it the normal way.
+   Words sit on the left of the sky, details on a sheet painted in the
+   colour of the room's walls. html.dark means the sky behind is dark.
 
-   Sections:
-     1. Colour tokens (dark default + light)
-     2. Base / reset
-     3. Shared pieces (wrapper, labels, notes, stickers, tape, cards, buttons)
-     4. Header
-     5. Hero
-     6. Section heads
-     7. About
-     8. Projects
-     9. Skills
-    10. Contact
-    11. Footer
-    12. Responsive tweaks
-    13. Reduced motion
-    14. Chat assistant
+   1. Tokens   2. Base   3. Header and clock   4. Stops and words
+   5. Room toys   6. Sheets   7. Lift   8. Street   9. Chat
+   10. Small screens   11. Reduced motion, no 3D
    ================================================================= */
+@font-face { font-family: "Anek Latin"; src: url("fonts/anek.woff2") format("woff2"); font-weight: 100 800; font-stretch: 75% 125%; font-display: swap; }
+@font-face { font-family: "Anek Kannada"; src: url("fonts/anek-kn.woff2") format("woff2"); font-weight: 500; font-display: swap; }
 
-
-/* -----------------------------------------------------------------
-   1. COLOUR TOKENS
-   Dark is the default. Light is used only when the visitor picks it
-   with the toggle (data-theme="light" on <html>).
-   Paper cards stay cream in both themes, like real paper on a desk.
-   One accent hue: marigold yellow (bright on dark, deeper on paper).
-   ----------------------------------------------------------------- */
+/* 1. TOKENS ------------------------------------------------------- */
 :root {
-  /* the desk (page background) */
-  --bg:          #16150F;
-  --ink:         #EDE8DC;
-  --ink-muted:   #A39E90;
-  --rule:        #36342B;
-
-  /* the paper (cards) */
-  --paper:       #F1ECDF;
-  --paper-ink:   #1B1A16;
-  --paper-muted: #5E594D;
-  --paper-rule:  #D6CEBB;
-
-  /* the one accent: marigold */
-  --accent:       #F5C542;                  /* notes + lines on the desk */
-  --paper-accent: #8A5A00;                  /* same hue, darker, for text on paper */
-  --sticker:      #F5C542;                  /* sticker fills */
-  --sticker-ink:  #16150F;
-  --tape:         rgba(245, 197, 66, 0.55);
-
-  --card-shadow: 0 1px 0 rgba(0, 0, 0, 0.25), 0 18px 30px -16px rgba(0, 0, 0, 0.7);
-  --grain-opacity: 0.08;
-
-  --font-head: "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-hand: "Kalam", "Comic Sans MS", cursive;
-  --font-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
-
-  --gutter: clamp(16px, 4vw, 48px);
-  --max:    1180px;
+  --ink: #071d2b; --flip: #ffffff; --bar: #eaf4f4; --line: rgba(7, 29, 43, 0.28); --card: #eaf4f4;
+  --red: #b3261e; --lamp: #ffd27a;
+  --sans: "Anek Latin", "Anek Kannada", system-ui, "Segoe UI", sans-serif;
+  --pad: clamp(20px, 5vw, 80px); --top: 64px; --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
+.dark { --ink: #ffffff; --flip: #0b1a2c; --bar: #101f36; --line: rgba(255, 255, 255, 0.36); --card: #101f36; }
 
-/* Light theme: off-white desk, slightly brighter paper */
-:root[data-theme="light"] {
-  --bg:          #EDE8DC;
-  --ink:         #1B1A16;
-  --ink-muted:   #5E594D;
-  --rule:        #CFC7B5;
-
-  --paper:       #FFFDF6;
-  --paper-rule:  #E2DAC7;
-
-  --accent:      #8A5A00;
-  --tape:        rgba(245, 197, 66, 0.65);
-
-  --card-shadow: 0 1px 0 rgba(27, 26, 22, 0.08), 0 16px 28px -18px rgba(27, 26, 22, 0.45);
-  --grain-opacity: 0.05;
-}
-
-
-/* -----------------------------------------------------------------
-   2. BASE / RESET
-   ----------------------------------------------------------------- */
-*,
-*::before,
-*::after { box-sizing: border-box; }
-
-html { -webkit-text-size-adjust: 100%; }
-
-@media (prefers-reduced-motion: no-preference) {
-  html { scroll-behavior: smooth; }
-}
-
-body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--ink);
-  font-family: var(--font-head);
-  font-size: 1.0625rem;
-  line-height: 1.6;
-  -webkit-font-smoothing: antialiased;
-}
-
-/* Paper grain over the whole page (an SVG noise texture, purely decorative) */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  opacity: var(--grain-opacity);
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
-}
-
-/* Rotated cards can poke past the edge; clip sideways overflow here
-   (not on body, so the sticky header keeps working) */
-main { overflow-x: clip; }
-
-h1, h2, h3, h4, p, ul, ol, dl, dd { margin: 0; }
-ul, ol { padding: 0; list-style: none; }
-
-a { color: inherit; }
-
-::selection {
-  background: var(--sticker);
-  color: var(--sticker-ink);
-}
-
-section[id] { scroll-margin-top: 72px; }
-
-
-/* -----------------------------------------------------------------
-   3. SHARED PIECES
-   ----------------------------------------------------------------- */
-
-/* Centered page column */
-.wrap {
-  width: 100%;
-  max-width: var(--max);
-  margin: 0 auto;
-  padding: 0 var(--gutter);
-}
-
-/* Small mono label */
-.label {
-  font-family: var(--font-mono);
-  font-size: 0.8125rem;
-  color: var(--ink-muted);
-}
-
-/* Handwritten margin notes */
-.note {
-  font-family: var(--font-hand);
-  font-size: 1.35rem;
-  line-height: 1.2;
-  color: var(--accent);
-}
-
-/* Yellow number stickers: 01, 02, 03 ... */
-.num-sticker {
-  display: inline-block;
-  padding: 2px 8px;
-  background: var(--sticker);
-  color: var(--sticker-ink);
-  font-family: var(--font-mono);
-  font-size: 0.8125rem;
-  font-weight: 500;
-  border-radius: 3px;
-  transform: rotate(-4deg);
-}
-
-/* Paper card: cream background, soft shadow, a slight tilt via --tilt */
-.card {
-  position: relative;
-  background: var(--paper);
-  color: var(--paper-ink);
-  padding: clamp(22px, 3vw, 36px);
-  border-radius: 2px;
-  box-shadow: var(--card-shadow);
-  transform: rotate(var(--tilt, 0deg));
-  transition: transform 0.25s ease;
-}
-/* On hover the card straightens up, as if you pressed it flat */
-.card:hover,
-.card:focus-within { transform: rotate(0deg) translateY(-2px); }
-
-/* Small mono heading inside a card */
-.card__label {
-  margin-bottom: 12px;
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  font-weight: 400;
-  color: var(--paper-muted);
-}
-
-/* Strip of yellow tape holding a card down; ragged ends via clip-path */
-.tape {
-  position: absolute;
-  top: -13px;
-  left: 50%;
-  width: 104px;
-  height: 26px;
-  background: var(--tape);
-  transform: translateX(-50%) rotate(-3deg);
-  clip-path: polygon(3% 0, 97% 6%, 100% 30%, 98% 62%, 100% 100%, 2% 94%, 0 64%, 3% 34%);
-}
-.tape--left  { left: 28px;  transform: rotate(-8deg); }
-.tape--right { left: auto; right: 28px; transform: rotate(7deg); }
-
-/* Keyboard focus: thick marigold outline, easy to see on desk and paper */
-:focus-visible {
-  outline: 3px solid var(--sticker);
-  outline-offset: 3px;
-}
-
-/* Text for screen readers only */
-.visually-hidden {
-  position: absolute !important;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-}
-
-/* Skip link: hidden until focused with the keyboard */
-.skip-link {
-  position: absolute;
-  left: var(--gutter);
-  top: -100px;
-  z-index: 100;
-  padding: 10px 14px;
-  background: var(--sticker);
-  color: var(--sticker-ink);
-  font-family: var(--font-mono);
-  font-size: 0.8125rem;
-  text-decoration: none;
-}
+/* 2. BASE --------------------------------------------------------- */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; background: linear-gradient(#5a9fd8, #a3cfea 60%, #fbe6c4) fixed; }
+.dark { background: linear-gradient(#0c1530, #243357) fixed; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+body { margin: 0; color: var(--ink); transition: color 250ms; font: 400 1.125rem/1.5 var(--sans); -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p, ul, dl, dd { margin: 0; }
+ul { padding: 0; list-style: none; }
+a { color: inherit; text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; border-radius: 6px; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip-link { position: fixed; left: 16px; top: -80px; z-index: 50; padding: 12px 20px; background: var(--ink); color: var(--flip); }
 .skip-link:focus { top: 12px; }
+h1, h2, h3 { font-weight: 560; letter-spacing: -0.02em; line-height: 1; text-wrap: balance; }
+h2 { font-size: clamp(2.5rem, 4.1vw, 4.25rem); font-stretch: 84%; line-height: 0.96; }
+#world { position: fixed; left: 0; top: 0; width: 100%; height: 100vh; height: 100lvh; z-index: 0; opacity: 0; transition: opacity 700ms; touch-action: pan-y; }
+#world.is-ready { opacity: 1; }
 
-/* Buttons look like stickers and paper tags */
 .btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45em;
-  padding: 0.7em 1.25em;
-  border: 2px solid var(--paper-ink);
-  border-radius: 4px;
-  font-family: var(--font-head);
-  font-size: 1rem;
-  font-weight: 700;
-  text-decoration: none;
-  box-shadow: 0 8px 16px -8px rgba(0, 0, 0, 0.55);
-  transition: transform 0.2s ease;
-}
-.btn--sticker {
-  background: var(--sticker);
-  color: var(--sticker-ink);
-  transform: rotate(-2deg);
-}
-.btn--paper {
-  background: var(--paper);
-  color: var(--paper-ink);
-  transform: rotate(1.5deg);
-}
-.btn:hover { transform: rotate(0deg) translateY(-2px); }
-
-
-/* -----------------------------------------------------------------
-   4. HEADER
-   ----------------------------------------------------------------- */
-.site-header {
-  position: sticky;
-  top: 0;
-  z-index: 50;
-  background: var(--bg);
-  border-bottom: 1.5px dashed var(--rule);
-}
-
-.site-header__inner {
-  display: flex;
-  align-items: center;
-  gap: 1.5rem;
-  height: 60px;
-}
-
-.logo {
-  font-family: var(--font-hand);
-  font-size: 1.6rem;
-  font-weight: 700;
-  line-height: 1;
-  text-decoration: none;
-}
-.logo span { color: var(--accent); }
-
-.site-nav { margin-left: auto; }
-.site-nav ul {
-  display: flex;
-  gap: clamp(0.9rem, 3vw, 2rem);
-}
-.site-nav a {
-  font-family: var(--font-mono);
-  font-size: 0.8125rem;
-  text-decoration: none;
-  color: var(--ink-muted);
-  transition: color 0.2s ease;
-}
-.site-nav a:hover,
-.site-nav a[aria-current="true"] { color: var(--ink); }
-.site-nav a[aria-current="true"] {
-  text-decoration: underline wavy var(--accent);
-  text-underline-offset: 6px;
-}
-
-/* Theme toggle: bracketed word, like a terminal command */
-.theme-toggle {
-  padding: 0.3em 0.2em;
-  border: 0;
-  background: transparent;
-  color: var(--ink);
-  font-family: var(--font-mono);
-  font-size: 0.8125rem;
-  cursor: pointer;
-}
-.theme-toggle:hover { color: var(--accent); }
-
-
-/* -----------------------------------------------------------------
-   5. HERO: big name + note on the left, taped fact card on the right
-   ----------------------------------------------------------------- */
-.hero {
-  padding: clamp(40px, 7vw, 88px) 0 clamp(72px, 10vw, 128px);
-}
-
-.hero__grid {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  column-gap: 24px;
-  row-gap: 56px;
-  align-items: center;
-}
-.hero__main { grid-column: 1 / span 8; }
-.hero__card {
-  grid-column: 9 / span 4;
-  --tilt: 2.5deg;
-}
-
-.hero__name-row {
-  display: flex;
-  align-items: flex-end;
-  flex-wrap: wrap;
-  gap: 4px 20px;
-  margin-top: 20px;
-}
-
-.hero__name {
-  font-size: clamp(3.75rem, 12vw, 9.25rem);
-  font-weight: 800;
-  line-height: 0.86;
-  letter-spacing: -0.045em;
-}
-
-.hero__note {
-  margin-bottom: 0.9em;
-  font-size: clamp(1.3rem, 2vw, 1.6rem);
-  white-space: nowrap;
-  transform: rotate(-6deg);
-}
-
-/* Hand-drawn squiggle under the name */
-.squiggle {
-  display: block;
-  width: min(420px, 72%);
-  height: 18px;
-  margin-top: 14px;
-  color: var(--accent);
-}
-.squiggle path {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 4;
-  stroke-linecap: round;
-  vector-effect: non-scaling-stroke;
-}
-
-.hero__tagline {
-  margin-top: 26px;
-  font-size: clamp(1.5rem, 2.8vw, 2.125rem);
-  font-weight: 700;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
-}
-
-.hero__role {
-  max-width: 46ch;
-  margin-top: 12px;
-  color: var(--ink-muted);
-}
-
-.hero__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
-  margin-top: 32px;
-}
-
-/* Quick facts list on the card */
-.facts > div {
-  padding: 10px 0;
-  border-bottom: 1px dashed var(--paper-rule);
-}
-.facts > div:last-child { border-bottom: 0; }
-.facts dt {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  color: var(--paper-muted);
-}
-.facts dd {
-  font-size: 1rem;
-  font-weight: 500;
-  line-height: 1.4;
-}
-
-
-/* -----------------------------------------------------------------
-   6. SECTION HEADS: number sticker, chunky title, handwritten aside
-   ----------------------------------------------------------------- */
-.section {
-  padding: clamp(56px, 8vw, 104px) 0;
-}
-
-.section__head {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 6px 16px;
-  margin-bottom: clamp(32px, 5vw, 56px);
-}
-
-.section__title {
-  font-size: clamp(2.5rem, 6vw, 4.5rem);
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: -0.04em;
-}
-
-
-/* -----------------------------------------------------------------
-   7. ABOUT: one card, pushed off-centre
-   ----------------------------------------------------------------- */
-.about {
-  --tilt: -0.8deg;
-  max-width: 760px;
-  margin-left: clamp(0px, 10vw, 140px);
-}
-.about p + p { margin-top: 0.9rem; }
-.about p { color: var(--paper-muted); }
-
-.about__lead {
-  font-size: clamp(1.4rem, 2.4vw, 1.875rem);
-  font-weight: 700;
-  line-height: 1.2;
-  letter-spacing: -0.02em;
-  color: var(--paper-ink) !important;
-}
-
-
-/* -----------------------------------------------------------------
-   8. PROJECTS: big card + margin note, alternating sides
-   ----------------------------------------------------------------- */
-.projects {
-  display: grid;
-  gap: clamp(56px, 8vw, 96px);
-}
-
-.project {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 190px;
-  column-gap: 28px;
-  align-items: center;
-}
-.project:nth-child(1) .project__card { --tilt: -0.7deg; }
-.project:nth-child(2) .project__card { --tilt: 0.8deg; }
-
-/* Flipped row: note on the left, card on the right */
-.project--flip { grid-template-columns: 190px minmax(0, 1fr); }
-.project--flip .project__card { grid-column: 2; grid-row: 1; }
-.project--flip .project__note { grid-column: 1; grid-row: 1; text-align: right; transform: rotate(4deg); }
-.project--flip .arrow { margin-left: auto; transform: scaleX(-1); }
-
-.project__top {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 4px 16px;
-}
-.project__num {
-  font-family: var(--font-mono);
-  font-size: 0.8125rem;
-  color: var(--paper-accent);
-}
-.project__title {
-  font-size: clamp(2.4rem, 6vw, 4.25rem);
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: -0.04em;
-}
-
-.project__body {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  column-gap: 24px;
-  row-gap: 24px;
-  margin-top: 18px;
-}
-.project__main { grid-column: 1 / span 7; }
-.project__meta { grid-column: 9 / span 4; }
-
-.project__desc {
-  max-width: 56ch;
-  font-size: 1.0625rem;
-}
-.project__desc + .card__label { margin-top: 24px; }
-
-/* "What I did" list with hand-drawn style ticks */
-.checklist li {
-  position: relative;
-  padding-left: 1.75em;
-  color: #3D3A33;
-  font-size: 1rem;
-}
-.checklist li + li { margin-top: 10px; }
-.checklist li::before {
-  content: "";
-  position: absolute;
-  left: 3px;
-  top: 0.45em;
-  width: 0.75em;
-  height: 0.38em;
-  border-left: 2.5px solid var(--paper-accent);
-  border-bottom: 2.5px solid var(--paper-accent);
-  transform: rotate(-45deg);
-}
-
-/* Tech tags as little outlined stickers */
-.tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.tags li {
-  padding: 3px 10px;
-  border: 1.5px solid var(--paper-ink);
-  border-radius: 999px;
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-}
-.tags li:nth-child(odd)  { transform: rotate(-1.5deg); }
-.tags li:nth-child(even) { transform: rotate(1.5deg); }
-
-.project__links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 20px;
-  margin-top: 22px;
-}
-.project__links a {
-  font-family: var(--font-mono);
-  font-size: 0.9375rem;
-  font-weight: 500;
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-decoration-color: var(--paper-accent);
-  text-underline-offset: 4px;
-  transition: color 0.2s ease;
-}
-.project__links a:hover { color: var(--paper-accent); }
-
-/* Handwritten note beside each card, with a drawn arrow */
-.project__note {
-  transform: rotate(-4deg);
-}
-.arrow {
-  display: block;
-  width: 80px;
-  height: 60px;
-  margin-top: 6px;
-}
-.arrow path {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-
-/* -----------------------------------------------------------------
-   9. SKILLS: six sticky notes (3 per row) with different tilts
-   ----------------------------------------------------------------- */
-.skills {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 40px 28px;
-  align-items: start;
-}
-.skill-note:nth-child(1) { --tilt: -2deg; }
-.skill-note:nth-child(2) { --tilt: 1.5deg; margin-top: 18px; }
-.skill-note:nth-child(3) { --tilt: -1deg; }
-.skill-note:nth-child(4) { --tilt: 1.8deg; margin-top: 10px; }
-.skill-note:nth-child(5) { --tilt: -1.5deg; }
-.skill-note:nth-child(6) { --tilt: 2deg; margin-top: 16px; }
-
-.skill-note li {
-  font-size: clamp(1.15rem, 1.8vw, 1.375rem);
-  font-weight: 600;
-  line-height: 1.4;
-  letter-spacing: -0.01em;
-}
-
-.skill-note__extra {
-  margin-top: 16px;
-  font-size: 1.15rem;
-  color: var(--paper-accent);
-  transform: rotate(-3deg);
-}
-
-/* The AI note is printed on a marigold card instead of paper */
-.skill-note--ai {
-  background: var(--sticker);
-  color: var(--sticker-ink);
-}
-.skill-note--ai .card__label,
-.skill-note--ai .skill-note__extra { color: var(--sticker-ink); }
-.skill-note--ai .tape { background: rgba(244, 241, 234, 0.7); }
-
-/* "AI inside" sticker on the Learnloop card */
-.ai-sticker {
-  position: absolute;
-  top: -12px;
-  right: 24px;
-  padding: 4px 12px;
-  background: var(--sticker);
-  color: var(--sticker-ink);
-  border: 2px solid var(--paper-ink);
-  border-radius: 4px;
-  font-family: var(--font-mono);
-  font-size: 0.8125rem;
-  font-weight: 500;
-  transform: rotate(5deg);
-  box-shadow: 0 6px 12px -6px rgba(0, 0, 0, 0.5);
-}
-
-
-/* -----------------------------------------------------------------
-   10. CONTACT
-   ----------------------------------------------------------------- */
-.contact__intro {
-  max-width: 50ch;
-  color: var(--ink-muted);
-}
-
-.contact__note {
-  margin-top: 28px;
-  transform: rotate(-3deg);
-  transform-origin: left;
-}
-
-/* The email is the main call to action: big, with a wavy underline */
-.contact__email {
-  display: inline-block;
-  margin-top: 6px;
-  font-size: clamp(1.6rem, 4.6vw, 3.25rem);
-  font-weight: 800;
-  line-height: 1.2;
-  letter-spacing: -0.03em;
-  text-decoration: underline wavy var(--accent);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 10px;
-  overflow-wrap: break-word;
-  transition: color 0.2s ease;
-}
-.contact__email:hover { color: var(--accent); }
-
-.contact__links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
-  margin-top: 40px;
-}
-.contact__links li:nth-child(2) .btn { transform: rotate(-1.5deg); }
-.contact__links li:nth-child(3) .btn { transform: rotate(2deg); }
-.contact__links .btn:hover { transform: rotate(0deg) translateY(-2px); }
-
-
-/* -----------------------------------------------------------------
-   11. FOOTER
-   ----------------------------------------------------------------- */
-.site-footer {
-  border-top: 1.5px dashed var(--rule);
-}
-.site-footer__inner {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px 24px;
-  padding-top: 24px;
-  padding-bottom: 32px;
-  font-family: var(--font-mono);
-  font-size: 0.8125rem;
-  color: var(--ink-muted);
-}
-.site-footer .note { font-size: 1.15rem; }
-.site-footer a { text-decoration: none; }
-.site-footer a:hover { color: var(--accent); }
-
-
-/* -----------------------------------------------------------------
-   12. RESPONSIVE
-   Tablet: everything stacks; notes sit under their cards, no arrows.
-   Phone: smaller type, tighter tilts, two sticky notes per row.
-   ----------------------------------------------------------------- */
-@media (max-width: 900px) {
-  .hero__main { grid-column: 1 / -1; }
-  .hero__card {
-    grid-column: 1 / -1;
-    max-width: 440px;
-    margin-left: 8px;
-  }
-
-  .about { margin-left: 0; }
-
-  .project,
-  .project--flip { grid-template-columns: minmax(0, 1fr); row-gap: 14px; }
-  .project--flip .project__card { grid-column: 1; }
-  .project__note,
-  .project--flip .project__note {
-    grid-column: 1;
-    grid-row: 2;
-    text-align: left;
-    padding-left: 12px;
-    transform: rotate(-2deg);
-  }
-  .arrow { display: none; }
-
-  .project__main,
-  .project__meta { grid-column: 1 / -1; }
-
-  .skills { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-
-@media (max-width: 560px) {
-  body { font-size: 1rem; }
-
-  .site-header__inner { gap: 0.9rem; }
-  .site-nav ul { gap: 0.8rem; }
-  .site-nav a,
-  .theme-toggle { font-size: 0.75rem; }
-
-  .btn { flex: 1 1 auto; justify-content: center; }
-
-  .skills { gap: 26px 16px; }
-  .skill-note { padding: 20px 16px; }
-  .skill-note li { font-size: 1.05rem; }
-
-  .contact__links li { flex: 1 1 auto; }
-  .contact__links .btn { width: 100%; }
-}
-
-/* Very small phones: hide the logo so the nav has room */
-@media (max-width: 380px) {
-  .logo { display: none; }
-  .site-nav { margin-left: 0; }
-  .site-header__inner { justify-content: space-between; }
-}
-
-
-/* -----------------------------------------------------------------
-   13. REDUCED MOTION: no hover movement for people who ask for less
-   ----------------------------------------------------------------- */
-@media (prefers-reduced-motion: reduce) {
-  .card,
-  .btn { transition: none; }
-}
-
-
-/* -----------------------------------------------------------------
-   14. CHAT ASSISTANT
-   A marigold sticker button in the corner opens a taped paper card.
-   Hidden until chat.js has an endpoint (the HTML has the hidden
-   attribute; chat.js removes it).
-   ----------------------------------------------------------------- */
-
-/* The marigold focus ring is too faint on cream paper; use ink there */
-.card :focus-visible { outline-color: var(--paper-ink); }
-
-.chat {
-  position: fixed;
-  right: 20px;
-  bottom: 20px;
-  z-index: 60;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 14px;
-  pointer-events: none;         /* only the button and panel take clicks */
-}
-.chat[hidden],
-.chat__panel[hidden] { display: none; }
-.chat > * { pointer-events: auto; }
-
-/* Keep the footer's last line clear of the corner button */
-.has-chat .site-footer { padding-bottom: 64px; }
-
-/* Launcher: a sticker, like the page's other buttons */
-.chat__launcher {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5em;
-  padding: 0.65em 1.1em;
-  border: 2px solid var(--paper-ink);
-  border-radius: 4px;
-  background: var(--sticker);
-  color: var(--sticker-ink);
-  font-family: var(--font-head);
-  font-size: 1rem;
-  font-weight: 700;
-  cursor: pointer;
-  box-shadow: 0 8px 16px -8px rgba(0, 0, 0, 0.6);
-  transform: rotate(-2deg);
-  transition: transform 0.2s ease;
-}
-.chat__launcher:hover { transform: rotate(0deg) translateY(-2px); }
-
-/* Panel: a paper card, not tilted so the text stays easy to read */
-.chat__panel {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  width: min(390px, calc(100vw - 32px));
-  max-height: min(620px, calc(100vh - 110px));
-  padding: 20px 18px 14px;
-  --tilt: 0deg;
-}
-.chat__panel:hover,
-.chat__panel:focus-within { transform: none; }
-
-.chat__head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-}
-.chat__title {
-  font-size: 1.5rem;
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.03em;
-}
-.chat__sub {
-  margin-top: 4px;
-  color: var(--paper-muted);
-  font-size: 0.8125rem;
-  line-height: 1.4;
-}
-.chat__close {
-  flex: none;
-  padding: 2px 0;
-  border: 0;
-  background: none;
-  color: var(--paper-muted);
-  font-family: var(--font-mono);
-  font-size: 0.8125rem;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
-}
-.chat__close:hover { color: var(--paper-ink); }
-
-/* Conversation */
-.chat__log {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  flex: 1 1 auto;
-  min-height: 140px;
-  overflow-y: auto;
-  padding-right: 4px;
-}
-.chat__msg { max-width: 92%; }
+  display: inline-flex; align-items: center; min-height: 46px; padding: 3px 20px 0; border-radius: 6px;
+  border: 1.5px solid currentColor; background: none; font-weight: 560; text-decoration: none; transition: background-color 150ms, transform 150ms;
+}
+.btn:hover { background: color-mix(in srgb, currentColor 14%, transparent); }
+.btn:active { transform: translateY(1px); }
+.btn--solid { background: var(--ink); border-color: var(--ink); color: var(--flip); }
+.btn--solid:hover { background: color-mix(in srgb, var(--ink) 84%, var(--flip)); }
+
+/* 3. HEADER AND CLOCK --------------------------------------------- */
+.top { position: fixed; inset: 0 0 auto; z-index: 20; height: var(--top); display: flex; align-items: center; gap: 32px; padding: 0 var(--pad); }
+.top::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--bar); border-bottom: 1px solid var(--line); opacity: 0; transition: opacity 300ms; }
+.is-inside .top::before { opacity: 1; }
+.top__name { font-weight: 600; font-size: 1.25rem; text-decoration: none; white-space: nowrap; padding-top: 3px; }
+.top__nav { margin-left: auto; margin-right: -12px; }
+.top__nav ul { display: flex; gap: 4px; }
+.top__nav a { display: block; padding: 10px 12px 7px; text-decoration: none; border-radius: 6px; }
+.top__nav a:hover { background: color-mix(in srgb, currentColor 12%, transparent); }
+.clock { display: flex; align-items: center; gap: 12px; }
+.clock__time { width: 4.7em; contain: strict; height: 1.5em; line-height: 1.5; font-weight: 560; font-variant-numeric: tabular-nums; padding-top: 3px; white-space: nowrap; }
+.clock button { min-height: 36px; padding: 3px 12px 0; border: 1px solid var(--line); border-radius: 6px; background: none; font-size: 1.0625rem; white-space: nowrap; }
+.clock button:hover { background: color-mix(in srgb, currentColor 12%, transparent); }
+.clock button[aria-pressed="true"] { background: var(--ink); color: var(--flip); }
+.clock [hidden] { display: none; }
+/* The track is the day itself: night, sunrise, noon, sunset, night */
+#hour { -webkit-appearance: none; appearance: none; width: 200px; height: 32px; margin: 0; background: none; cursor: grab; }
+#hour:active { cursor: grabbing; }
+#hour::-webkit-slider-runnable-track { height: 10px; border-radius: 5px; background: linear-gradient(90deg, #0a1330 0 21%, #c9688a 26%, #ffc98a 30%, #8cc6ee 40% 64%, #ffc07a 72%, #b4527c 77%, #0a1330 84%); box-shadow: 0 0 0 1.5px var(--line); }
+#hour::-moz-range-track { height: 10px; border-radius: 5px; background: linear-gradient(90deg, #0a1330 0 21%, #c9688a 26%, #ffc98a 30%, #8cc6ee 40% 64%, #ffc07a 72%, #b4527c 77%, #0a1330 84%); box-shadow: 0 0 0 1.5px var(--line); }
+#hour::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; margin-top: -7px; border-radius: 50%; border: 2px solid #1b2430; background: #fff6df; }
+#hour::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; border: 2px solid #1b2430; background: #fff6df; }
+
+/* 4. STOPS AND WORDS ---------------------------------------------- */
+main { position: relative; z-index: 1; pointer-events: none; } /* clicks fall through to the building */
+.say > *, .sheet { pointer-events: auto; }
+.stop { min-height: 135vh; min-height: 135svh; display: flex; align-items: center; padding: calc(var(--top) + 24px) var(--pad) 24px; }
+.stop--hero { min-height: 100vh; min-height: 100svh; }
+.say { width: min(31vw, 520px); min-width: 330px; }
+.say > p { margin-top: 18px; }
+.say .links { margin-top: 24px; }
+.links { display: flex; flex-wrap: wrap; gap: 10px; }
+.stop--hero .say { width: min(52vw, 860px); }
+.stop--hero .lede, .stop--hero .outside { max-width: 27em; }
+h1 { font-size: clamp(2.75rem, min(5.7vw, 11vh), 6rem); font-stretch: 80%; font-weight: 540; letter-spacing: -0.03em; line-height: 0.93; }
+.me { display: block; }
+.lede { font-size: 1.375rem; line-height: 1.36; }
+.say .lede { margin-top: 22px; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+.outside__kn { font-weight: 500; margin-right: 8px; }
+.prs { margin-top: 20px; }
+.prs li { border-top: 1px solid var(--line); }
+.prs li:last-child { border-bottom: 1px solid var(--line); }
+.prs a { display: block; padding: 11px 0 8px; line-height: 1.3; }
+.skills { margin-top: 24px; }
+.skills div { display: grid; grid-template-columns: 6.2em 1fr; gap: 12px; padding: 11px 0 9px; border-top: 1px solid var(--line); line-height: 1.35; }
+.skills dt { font-weight: 640; }
+
+/* 5. ROOM TOYS ---------------------------------------------------- */
+.toy { margin-top: 32px; padding-top: 18px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 10px; }
+.toy__say { width: 100%; min-height: 4.4em; line-height: 1.42; }
+.toy__row { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; }
+.btn--toy { min-height: 44px; padding: 3px 16px 0; background: var(--lamp); border-color: var(--lamp); color: #2a1a05; }
+.btn--toy:hover { background: #ffe0a3; }
+.btn--toy[aria-pressed="true"] { background: #2a1a05; border-color: #2a1a05; color: var(--lamp); }
+.toy input { flex: 1; min-width: 0; width: 8em; min-height: 44px; padding: 3px 14px 0; border: 1.5px solid currentColor; border-radius: 6px; background: transparent; }
+.toy input::placeholder { color: inherit; opacity: 0.75; }
+
+/* 6. SHEETS: painted like the room they belong to ------------------ */
+.stop--sheet { min-height: 0; padding: 0; margin: 0 0 20vh; }
+.sheet { width: 40vw; min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; justify-content: center; padding: calc(var(--top) + 40px) clamp(28px, 3.2vw, 56px) 48px var(--pad); background: var(--paint); color: var(--on); box-shadow: 18px 0 40px -18px rgba(0, 0, 0, 0.4); }
+.sheet h3 { font-size: clamp(2rem, 2.7vw, 2.75rem); font-stretch: 86%; }
+.did { margin-top: 24px; }
+.did li { padding: 14px 0 12px; border-top: 1.5px solid color-mix(in srgb, currentColor 32%, transparent); line-height: 1.42; }
+.did b { display: block; font-size: 1.25rem; font-weight: 620; line-height: 1.25; }
+.stack { padding-top: 14px; border-top: 1.5px solid color-mix(in srgb, currentColor 32%, transparent); font-weight: 560; line-height: 1.42; }
+.sheet--learn { --paint: #efb544; --on: #2a1603; } .sheet--thrift { --paint: #a9cfa0; --on: #0f2a16; } .sheet--sky { --paint: #2f5688; --on: #ffffff; } .sheet--detective { --paint: #6f3036; --on: #fff3e6; }
+
+/* 7. LIFT --------------------------------------------------------- */
+.lift { position: fixed; right: 12px; top: calc(50% + var(--top) / 2); z-index: 15; transform: translateY(-50%); display: flex; flex-direction: column; gap: 4px; padding: 8px; border-radius: 10px; background: #2a3236; opacity: 0; visibility: hidden; transition: opacity 250ms, visibility 250ms; }
+.is-inside .lift { opacity: 1; visibility: visible; }
+.lift a { position: relative; display: block; text-decoration: none; }
+.lift b { display: grid; place-items: center; width: 32px; height: 32px; padding-top: 3px; border-radius: 50%; background: #f3f2ec; color: #1c2321; border: 2px solid #7d8683; font-weight: 640; font-size: 1.0625rem; line-height: 1; transition: background-color 200ms, border-color 200ms; }
+.lift span { position: absolute; right: calc(100% + 16px); top: 50%; padding: 6px 10px 3px; border-radius: 6px; background: #2a3236; color: #fff; font-size: 1rem; line-height: 1.2; white-space: nowrap; transform: translate(6px, -50%); opacity: 0; pointer-events: none; transition: opacity 150ms, transform 150ms; }
+.lift a:hover span, .lift a:focus-visible span { opacity: 1; transform: translate(0, -50%); }
+.lift a:hover b { border-color: #fff; }
+.lift a[aria-current] b { background: var(--lamp); border-color: var(--red); }
+.lift a:focus-visible { outline-color: #fff; border-radius: 50%; }
+
+/* 8. STREET ------------------------------------------------------- */
+.stop--street { min-height: 125vh; min-height: 125svh; align-items: flex-end; padding-bottom: 28px; }
+.stop--street .say { width: min(44vw, 680px); }
+.stop--street .say > p { max-width: 28em; }
+.email { display: inline-block; margin-top: 28px; font-size: clamp(1.75rem, 3.7vw, 3.75rem); font-weight: 620; font-stretch: 76%; letter-spacing: -0.02em; line-height: 1; text-decoration-thickness: 0.05em; text-underline-offset: 0.14em; }
+.email:hover { text-decoration-thickness: 0.09em; }
+.foot { display: flex; flex-wrap: wrap; gap: 4px 28px; margin-top: 56px; padding-top: 16px; border-top: 1px solid var(--line); }
+.has-chat .foot { padding-bottom: 72px; }
+
+/* 9. CHAT --------------------------------------------------------- */
+.chat { position: fixed; right: 20px; bottom: 20px; z-index: 30; display: flex; flex-direction: column; align-items: flex-end; gap: 12px; color: #10231f; }
+.chat[hidden], .chat [hidden] { display: none; }
+.chat__launcher, .chat__send { min-height: 48px; padding: 3px 20px 0; border: 0; border-radius: 6px; background: var(--red); color: #fff4d6; font-weight: 600; }
+.chat__panel { width: min(400px, calc(100vw - 40px)); max-height: min(640px, calc(100svh - 110px)); display: flex; flex-direction: column; gap: 16px; padding: 20px; background: #fbf6e6; border: 8px solid #7a4a2b; }
+.chat__head { display: flex; justify-content: space-between; align-items: start; gap: 16px; }
+.chat__title { font-size: 1.75rem; }
+.chat__sub, .chat__note { font-size: 1.0625rem; line-height: 1.35; opacity: 0.85; }
+.chat__close { border: 0; background: none; text-decoration: underline; padding: 4px; }
+.chat__log { flex: 1; min-height: 80px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+.chat__msg { max-width: 88%; }
 .chat__msg--user { align-self: flex-end; }
-.chat__msg--assistant { align-self: flex-start; }
+.chat__who { font-size: 1rem; opacity: 0.8; }
+.chat__text { padding: 10px 12px 7px; border-radius: 6px; background: color-mix(in srgb, currentColor 10%, transparent); line-height: 1.4; overflow-wrap: anywhere; white-space: pre-wrap; }
+.chat__msg--user .chat__text { background: #14603c; color: #fff; }
+.chat__msg.is-pending .chat__text { opacity: 0.7; }
+.chat__msg.is-error .chat__text { box-shadow: inset 0 0 0 2px var(--red); }
+.chat__chips { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.chat__chips button { padding: 9px 12px 6px; border: 1px solid color-mix(in srgb, currentColor 40%, transparent); border-radius: 6px; background: none; text-align: left; line-height: 1.3; }
+.chat__form { display: flex; gap: 8px; }
+.chat__form input { flex: 1; min-width: 0; min-height: 48px; padding: 3px 12px 0; border: 1.5px solid currentColor; border-radius: 6px; background: transparent; }
+.chat__form input::placeholder { color: inherit; opacity: 0.75; }
+.chat__send:disabled { opacity: 0.5; }
 
-.chat__who {
-  display: block;
-  margin-bottom: 2px;
-  color: var(--paper-muted);
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
+/* 10. SMALL SCREENS: the room on top, the words on a card below it --- */
+@media (max-width: 860px) {
+  :root { --top: 100px; }
+  .top { flex-wrap: wrap; gap: 0 12px; padding: 6px var(--pad) 0; align-content: center; }
+  .top__nav a { padding: 8px 8px 5px; }
+  .top__nav { margin-right: -8px; }
+  .clock { order: 3; width: 100%; gap: 8px; }
+  #hour { flex: 1; width: auto; min-width: 0; }
+  .clock__time { width: 4.3em; }
+  .clock button { padding-left: 10px; padding-right: 10px; }
+  .lift { display: none; }
+  .stop, .stop--street { display: block; min-height: 0; padding: 54vh 0 0; padding: 54svh 0 0; }
+  .stop--hero { padding: calc(var(--top) + 12px) var(--pad) 0; min-height: 100vh; min-height: 100svh; }
+  .stop--hero .say { width: auto; min-width: 0; }
+  .stop:not(.stop--hero) .say { width: auto; min-width: 0; padding: 28px var(--pad) 36px; background: var(--card); pointer-events: auto; transition: background-color 400ms; }
+  .stop--street .say > p { max-width: none; }
+  .stop--sheet { margin: 0; padding-top: 54vh; padding-top: 54svh; }
+  .sheet { width: auto; min-height: 0; padding: 32px var(--pad) 36px; box-shadow: none; }
+  .toy__say { min-height: 0; }
+  h1 { font-size: clamp(2.25rem, 11.2vw, 4.5rem); }
+  .lede { font-size: 1.1875rem; }
+  .say .lede { margin-top: 14px; }
+  .actions { margin-top: 18px; }
+  .email { font-size: clamp(1.5rem, 8.4vw, 3.5rem); }
 }
-.chat__msg--user .chat__who { text-align: right; }
-
-.chat__text {
-  padding: 8px 12px;
-  font-size: 0.9375rem;
-  line-height: 1.5;
-  white-space: pre-wrap;        /* keeps the line breaks in a list */
-  overflow-wrap: anywhere;
+@media (max-width: 400px) {
+  .top__name { font-size: 1.125rem; }
+  .top__nav a { padding-left: 5px; padding-right: 5px; }
+  .top__nav { margin-right: -5px; }
+  .top__nav ul { gap: 0; }
+  .clock button { padding-left: 8px; padding-right: 8px; font-size: 1rem; }
+  .btn { padding-left: 16px; padding-right: 16px; }
 }
-.chat__msg--user .chat__text {
-  background: var(--sticker);
-  color: var(--sticker-ink);
-  border-radius: 4px 4px 0 4px;
+@media (max-width: 350px) {
+  .top__name { font-size: 1rem; }
+  .top__nav a { font-size: 0.9375rem; padding-left: 4px; padding-right: 4px; }
+  .top__nav { margin-right: -4px; }
 }
-.chat__msg--assistant .chat__text {
-  border: 1.5px dashed var(--paper-rule);
-  border-radius: 4px 4px 4px 0;
-}
-.chat__msg.is-pending .chat__text { color: var(--paper-muted); font-style: italic; }
-.chat__msg.is-error .chat__text { border-style: solid; border-color: var(--paper-accent); }
-
-.chat__text a {
-  text-decoration: underline;
-  text-decoration-thickness: 1.5px;
-  text-decoration-color: var(--paper-accent);
-  text-underline-offset: 3px;
-  font-weight: 600;
-}
-.chat__text a:hover { color: var(--paper-accent); }
-
-/* Starter questions: little outlined stickers, like the tech tags */
-.chat__chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.chat__chips[hidden] { display: none; }
-.chat__chips button {
-  padding: 4px 10px;
-  border: 1.5px solid var(--paper-ink);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--paper-ink);
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  text-align: left;
-  cursor: pointer;
-  transition: background-color 0.15s ease;
-}
-.chat__chips button:hover { background: var(--sticker); }
-
-.chat__form {
-  display: flex;
-  gap: 8px;
-}
-.chat__form input {
-  flex: 1 1 auto;
-  min-width: 0;
-  padding: 0.6em 0.75em;
-  border: 2px solid var(--paper-ink);
-  border-radius: 4px;
-  background: transparent;
-  color: var(--paper-ink);
-  font: inherit;
-  font-size: 1rem;              /* 16px+ stops iPhones zooming in on focus */
-}
-.chat__form input::placeholder { color: var(--paper-muted); opacity: 1; }
-
-.chat__send {
-  flex: none;
-  padding: 0.6em 1em;
-  border: 2px solid var(--paper-ink);
-  border-radius: 4px;
-  background: var(--sticker);
-  color: var(--sticker-ink);
-  font-family: var(--font-head);
-  font-size: 1rem;
-  font-weight: 700;
-  cursor: pointer;
-}
-.chat__send:disabled { opacity: 0.55; cursor: progress; }
-
-.chat__note {
-  color: var(--paper-muted);
-  font-size: 0.75rem;
-  line-height: 1.4;
+@media (max-width: 860px) and (max-height: 700px) { .stop--hero .outside { display: none; } }
+@media (min-width: 861px) and (max-height: 760px) {
+  .toy { margin-top: 20px; padding-top: 14px; } .toy__say { min-height: 0; } .say > p { margin-top: 12px; } .say .links { margin-top: 16px; } h2 { font-size: 2.5rem; } body { font-size: 1.0625rem; }
+  .did li { padding: 9px 0 7px; } .did { margin-top: 14px; } .stop--street .foot { margin-top: 24px; }
 }
 
-/* Phones: a wider panel and a little closer to the edge */
-@media (max-width: 560px) {
-  .chat { right: 12px; bottom: 12px; }
-  .chat__panel {
-    width: calc(100vw - 24px);
-    max-height: calc(100vh - 84px);
-  }
-  .chat__log { min-height: 120px; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .chat__launcher,
-  .chat__chips button { transition: none; }
-}
+/* 11. REDUCED MOTION, NO 3D ---------------------------------------- */
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0.01ms !important; animation: none !important; } }
+/* Without WebGL 2 the building is a picture, and the toys that need it go away */
+.flat body { background: #a9d2ec url("img/building.webp") right center / cover no-repeat fixed; }
+.flat #world, .flat .clock, .flat .toy, .flat .lift { display: none; }
+.flat .stop, .flat .stop--street { min-height: 100vh; }
+@media (max-width: 860px) { .flat body { background-image: none; } .flat .stop, .flat .stop--street { min-height: 0; padding-top: 24px; } .flat { --top: 56px; } .flat .stop--hero { padding: calc(var(--top) + 24px) var(--pad) 40px; } }
