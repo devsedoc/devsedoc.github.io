@@ -32,8 +32,8 @@
   function screen(room, turn) { var s = engine.look[room]; return { at: [s.at[0] + 0.3, s.at[1] - 0.08, s.at[2]], wide: 2.42, high: 1.5, turn: turn, tilt: 5, close: true }; }
   function put(a, b) { for (var k in b) a[k] = b[k]; return a; }
   var STOPS = {
-    hero: { at: [-0.3, 17.6, -2], wide: 12.2, high: 21.8, turn: -24, tilt: 4, lift: 24 },
-    roof: { at: [-0.6, 25.5, -2.2], wide: 9.6, high: 6.4, turn: 19, tilt: 10, lift: 24 },
+    hero: { at: [-0.3, 17.9, -2], wide: 12.2, high: 22.4, turn: -24, tilt: 4, lift: 24 },
+    roof: { at: [-0.75, 25.4, -2.2], wide: 9.5, high: 5, turn: 11, tilt: 9.5, lift: 24 },
     learn: { at: [-0.75, 21.8, -2], wide: 8.7, high: 4.5, turn: -14, tilt: 6, lift: 20 }, learnClose: put(screen(5, -9), { lift: 20 }),
     thrift: { at: [-0.75, 17.8, -2], wide: 9.3, high: 4.5, turn: 12, tilt: 6, lift: 16 }, thriftClose: put(screen(4, -12), { lift: 16 }),
     sky: { at: [-0.75, 13.8, -2], wide: 8.7, high: 4.5, turn: -13, tilt: 4, lift: 12 }, skyClose: put(screen(3, -9), { lift: 12 }),
@@ -106,15 +106,28 @@
   var FANS = [[0.3, 5, -2.3], [0.1, 4, -2.2], [-0.4, 3, -3.4], [0.2, 2, -2.4], [-0.2, 1, -2.0]];
 
   var reach = 99, mid = 0; function seen(y) { return Math.abs(y - mid) < reach; } // skip whatever is on floors out of view
+  /* Bowl, then hit. The ball's place depends only on the time, so a slow computer plays the same game */
+  function cricket(t, now) {
+    var C = Rooms.toy.cricket, a = C.bowled ? (now - C.bowled) / 1000 : -1, h = C.swung ? (now - C.swung) / 1000 : -1, Z = -0.95, X = 2.12, lean = 0, x, y, z = Z, out;
+    if (a >= 0 && a < 4) busy = now;
+    if (a >= C.arrive && !C.done && !C.runs) { Rooms.miss(); }
+    if (C.runs && h >= 0) { out = Math.min(h, 3); // off the bat: a six clears the parapet, the rest run along the roof
+      if (C.runs === 6) { x = X - 0.15 - out * 4.6; y = 0.45 + out * 7.4 - out * out * 4.9; z = Z + out * 3.4; } else { x = Math.max(-3.2, X - 0.15 - (C.runs === 4 ? 5.4 : 1.5) * out * (1 - out * 0.16)); y = 0.05 + Math.abs(Math.sin(out * 7)) * 0.22 * Math.exp(-out * 3); z = Z + 0.18 * Math.min(1, out); } }
+    else if (a >= 0) { var u = Math.min(a, C.arrive + 0.05) / C.arrive, b = 0.66; x = -3.1 + (2.62 + 3.1) * u; y = u < b ? 0.06 + 1.25 * (1 - u * u / (b * b)) : 0.06 + 0.5 * Math.sin((u - b) / (1 - b) * 1.75); if (C.done) { lean = 1 - Math.exp(-(a - C.arrive) * 7); y = 0.05 + 0.4 * Math.exp(-(a - C.arrive) * 5); } }
+    if (a >= 0 && y > -14) t.push(["ball", mat(x, 24 + y, z, a * 4, a * 9, 0, 1.7), 1, 0.7, 6]);
+    var swing = 0.12; if (a >= 0 && !C.runs && h < 0 && !C.done) swing = 0.12 + 0.75 * ease(a / 0.7); if (h >= 0) swing = 0.87 - 2.75 * ease(h / 0.16) + 2.0 * ease((h - 0.5) / 0.7);
+    t.push(["bat", mat(X, 25.12, Z, 0, 0, -swing + 0.12, 1.25), 0.95, 0.6, 6]); t.push(["stumps", mat(2.66, 24, Z, 0.75, 0, -lean * 0.55, 1.2), 0.95, 0.6, 6]);
+  }
   function parts(now, s, light, m) {
     var t = [], i, y, L = Rooms.toy, floor = Math.floor(s + 0.5);
-    // the lift, and the cat who rides it with you
+    // the lift, and the dog who rides it with you
     y = liftY; t.push(["car", mat(LIFT[0], y, LIFT[1]), 0.62, 0.55, 7]); t.push(["cable", mat(LIFT[0], y + 2.2, LIFT[1], 0, 0, 0, 1, Math.max(0.01, 27 - y - 2.2), 1), 0.5, 0.2, 7]);
-    var cy = y + 0.06 + hop.y, cz = LIFT[1] + 0.08, big = 1.5, hx = lookX.x * 0.55, hy = -lookY.x * 0.3, squash = 1 + hop.v * 0.02;
-    t.push(["cat", mat(LIFT[0], cy, cz, 0.12, 0, 0, big, big * squash, big), 0.8, 0.8, 7]); t.push(["head", mat(LIFT[0] + 0.01, cy + 0.5 * big * squash, cz + 0.05 * big, 0.12 + hx, hy, Math.sin(clock * 0.5) * 0.05, big), 0.85, 0.85, 7]);
-    t.push(["tail", mat(LIFT[0] + 0.1 * big, cy + 0.05, cz - 0.1 * big, Math.sin(clock * 1.3) * 0.25, 0, Math.sin(clock * 1.3 + 0.6) * 0.1, big), 0.7, 0.7, 7]);
+    var cy = y + 0.06 + hop.y, cz = LIFT[1] + 0.05, big = 1.7, hx = lookX.x * 0.55, hy = -lookY.x * 0.3, squash = 1 + hop.v * 0.02, wag = Math.sin(clock * 7) * (hop.y > 0 ? 0.5 : 0.22) * (0.6 + 0.4 * Math.sin(clock * 0.7));
+    t.push(["dog", mat(LIFT[0], cy, cz, 0.12, 0, 0, big, big * squash, big), 0.8, 0.8, 7]); t.push(["head", mat(LIFT[0] + 0.01, cy + 0.53 * big * squash, cz + 0.045 * big, 0.12 + hx, hy, Math.sin(clock * 0.5) * 0.09, big), 0.85, 0.85, 7]);
+    t.push(["tail", mat(LIFT[0] + 0.1 * big, cy + 0.06, cz - 0.1 * big, wag, 0, wag * 0.4, big), 0.7, 0.7, 7]);
+    if (seen(25)) cricket(t, now);
     // washing in the breeze
-    if (seen(26)) [-2.75, -2.05, -1.35, -0.62, 0.05].forEach(function (x, i) { var u = (x + 3.1) / 3.65; t.push(["cloth" + i, mat(x, 24 + 2.05 - Math.sin(u * Math.PI) * 0.12, -3.2, 0, 0.1 + Math.sin(clock * 1.1 + i * 0.9) * 0.09, Math.sin(clock * 0.9 + i) * 0.02), 0.95, 0.22, 6]); });
+    if (seen(26)) [-2.72, -2.2, -1.68].forEach(function (x, i) { var u = (x + 3.1) / 1.8; t.push(["cloth" + i, mat(x, 24 + 2.05 - Math.sin(u * Math.PI) * 0.08, -3.2, 0, 0.1 + Math.sin(clock * 1.1 + i * 0.9) * 0.09, Math.sin(clock * 0.9 + i) * 0.02), 0.95, 0.22, 6]); });
     FANS.forEach(function (f) { if (seen(f[1] * 4 + 3)) t.push(["fan", mat(f[0], f[1] * 4 + 3.18, f[2], clock * 2.6 + f[1]), 0.36, 0.6, f[1]]); });
     // the classroom clock tells the time outside
     if (seen(23)) { t.push(["dial", mat(1.2, 23.22, -4.57, 0, 0, 0, 0.76), 0.4, 0.6, 5]); t.push(["hand", mat(1.2, 23.22, -4.51, 0, 0, -(m / 60) * Math.PI * 2, 0.76, 0.16, 0.76), 0.4, 0.6, 5]); t.push(["hand", mat(1.2, 23.22, -4.505, 0, 0, -(m / 720) * Math.PI * 2, 1.1, 0.11, 0.76), 0.4, 0.6, 5]); }
@@ -185,7 +198,7 @@
   function tick(now) {
     if (!still.matches) requestAnimationFrame(tick); if (!ready || document.hidden) { last = now; return; }
     var gap = now - last, dt = Math.min(0.05, Math.max(0.001, gap / 1000)); 
-    // nothing moving but the clouds, the fans and the cat's tail: every other frame will do
+    // nothing moving but the clouds, the fans and the dog's tail: every other frame will do
     odd = !odd; if (!still.matches && now - busy > 2500 && odd) return;
     last = now; clock += still.matches ? 0 : Math.min(dt, 0.05); render(now, dt);
     if (now - busy < 2500 && gap < 200 && ++warm > 40) { if (gap > typical * 1.55) { slow++; } else fine++; if (slow + fine >= 90) { if (slow > 22 && sharp > 0.55) { sharp *= 0.84; size(); warm = 0; } slow = fine = 0; } }
@@ -201,7 +214,7 @@
   function onPiano(x, y, z) { var m = PIANO; return [m[0] * x + m[4] * y + m[8] * z + m[12], m[1] * x + m[5] * y + m[9] * z + m[13], m[2] * x + m[6] * y + m[10] * z + m[14]]; }
   var ROOMS = [["#skills", 0], ["#open-source", 1], ["#devdetective", 2], ["#skycast", 3], ["#modelthrift", 4], ["#learnloop", 5], ["#about", 6]];
   function under(x, y) { // what's at this point of the window
-    if (!view) return null; var cat = [LIFT[0], liftY + 0.5, LIFT[1] + 0.1], c = project(cat), r = project([cat[0], cat[1] + 0.55, cat[2]]); if (Math.hypot(x - c[0], y - c[1]) < Math.max(14, Math.abs(c[1] - r[1]))) return { cat: true };
+    if (!view) return null; var dog = [LIFT[0], liftY + 0.5, LIFT[1] + 0.1], c = project(dog), r = project([dog[0], dog[1] + 0.55, dog[2]]); if (Math.hypot(x - c[0], y - c[1]) < Math.max(14, Math.abs(c[1] - r[1]))) return { dog: true };
     var name = stopsOnPage[shownStop].dataset.stop, i; if (name === "hero" || name === "street") { for (i = 0; i < 7; i++) { var y0 = ROOMS[i][1] * 4; if (inside(x, y, [[-3.4, y0, 0], [3.4, y0, 0], [3.4, y0 + 3.6, 0], [-3.4, y0 + 3.6, 0]])) return { go: ROOMS[i][0] }; } }
     if (name === "music") { var K = Rooms.toy.keys; for (i = K.length - 1; i >= 0; i--) { var k = K[i], h = k.black ? 0.66 : 0.49, w = k.black ? 0.15 : 0.27, z1 = k.black ? 0.19 : 0.84; if (inside(x, y, [onPiano(k.x - w, h, -0.76), onPiano(k.x + w, h, -0.76), onPiano(k.x + w, h, z1), onPiano(k.x - w, h, z1)])) return { key: k }; } }
     var room = { learn: 5, thrift: 4, sky: 3, detective: 2 }[name]; if (room) { var a = engine.look[room].at; if (inside(x, y, [[a[0] - 0.75, a[1] - 0.55, a[2]], [a[0] + 0.75, a[1] - 0.55, a[2]], [a[0] + 0.75, a[1] + 0.55, a[2]], [a[0] - 0.75, a[1] + 0.55, a[2]]])) return { closer: shownStop + 1 }; }
@@ -209,7 +222,7 @@
   }
   canvas.addEventListener("click", function (e) {
     var u = under(e.clientX, e.clientY); if (!u) return; var way = still.matches ? "auto" : "smooth";
-    if (u.cat && !hop.y) { hop.v = 2.3; wake(); } else if (u.go) $(u.go).scrollIntoView({ behavior: way }); else if (u.key) Rooms.press(u.key); else if (u.closer) scrollTo({ top: tops[u.closer], behavior: way });
+    if (u.dog && !hop.y) { hop.v = 2.3; wake(); } else if (u.go) $(u.go).scrollIntoView({ behavior: way }); else if (u.key) Rooms.press(u.key); else if (u.closer) scrollTo({ top: tops[u.closer], behavior: way });
   });
   var fine2 = matchMedia("(hover: hover) and (pointer: fine)");
   addEventListener("pointermove", function (e) { if (!fine2.matches) return; mouse.x = e.clientX / innerWidth * 2 - 1; mouse.y = e.clientY / innerHeight * 2 - 1; mouse.px = e.clientX; mouse.py = e.clientY; mouse.on = e.target === canvas; if (ready) { var u = mouse.on && under(mouse.px, mouse.py); canvas.style.cursor = u ? "pointer" : ""; } }, { passive: true });

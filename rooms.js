@@ -1,6 +1,6 @@
 /* =================================================================
    ROOMS: the pictures on the walls, and one working toy per room.
-   Every toy is something that really happened in that project.
+   In the project rooms, every toy is something that really happened.
 
    Rooms.start(engine) paints the pictures and wires the buttons.
    Rooms.things is read by tour.js each frame to place moving parts.
@@ -9,7 +9,7 @@ var Rooms = (function () {
   "use strict";
   var $ = function (s, el) { return (el || document).querySelector(s); }, all = function (s, el) { return [].slice.call((el || document).querySelectorAll(s)); };
   var engine = null, FONT = '"Anek Latin", "Segoe UI", sans-serif';
-  var toy = { bills: [], keys: [], labelled: false, wake: function () {} }; // what tour.js needs to know
+  var toy = { bills: [], keys: [], labelled: false, cricket: { arrive: 1.6, bowled: 0, swung: 0, runs: 0, done: false, total: 0, balls: 0 }, wake: function () {} }; // what tour.js needs to know
 
   function sheet(w, h) { var c = document.createElement("canvas"); c.width = w; c.height = h; var g = c.getContext("2d"); g.textBaseline = "alphabetic"; return g; }
   function show(name, g) { if (engine) { engine.picture(name, g.canvas); toy.wake(); } }
@@ -174,11 +174,51 @@ var Rooms = (function () {
     }); show("signs", g);
   }
 
+  /* ---- the roof: Devang's room, and a game of cricket --------------- */
+  function drawRoom() {
+    var g = sheet(1168, 224); g.fillStyle = "#c8432f"; g.fillRect(0, 0, 1168, 224); g.strokeStyle = "#f2c84b"; g.lineWidth = 8; g.strokeRect(14, 14, 1140, 196); // the name board
+    g.textAlign = "left"; g.font = "740 138px " + FONT; g.fillStyle = "#6b1d14"; g.fillText("Devang Sharma", 54, 166, 760); g.fillStyle = "#fff6df"; g.fillText("Devang Sharma", 46, 158, 760);
+    g.textAlign = "right"; g.font = '600 74px "Nirmala UI", "Noto Sans Devanagari", "Kohinoor Devanagari", sans-serif'; g.fillStyle = "#f2c84b"; g.fillText("\u0926\u0947\u0935\u093e\u0902\u0917", 1112, 142, 290); show("name", g);
+
+    g = sheet(1140, 516); g.fillStyle = "#6fbfb6"; g.fillRect(0, 0, 1140, 516); // three posters
+    function poster(x, bg, draw) { g.save(); g.translate(x, 0); g.fillStyle = "rgba(0,0,0,0.25)"; g.fillRect(8, 10, 350, 506); g.fillStyle = "#fbf3df"; g.fillRect(0, 0, 350, 506); g.beginPath(); g.rect(16, 16, 318, 474); g.clip(); g.fillStyle = bg; g.fillRect(16, 16, 318, 474); draw(); g.restore(); }
+    function round(x, y, r, c) { g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+    poster(0, "#f6b26b", function () { // home: Agra across the river
+      round(175, 190, 92, "#fbe3a6"); g.fillStyle = "#fff8ec"; g.fillRect(105, 236, 140, 84); g.fillRect(34, 316, 282, 16); g.beginPath(); g.moveTo(140, 238); g.bezierCurveTo(108, 196, 150, 160, 175, 128); g.bezierCurveTo(200, 160, 242, 196, 210, 238); g.fill(); [46, 292].forEach(function (x) { g.fillRect(x, 170, 12, 150); round(x + 6, 168, 10, "#fff8ec"); }); [118, 232].forEach(function (x) { round(x, 232, 17, "#fff8ec"); });
+      g.fillStyle = "#c9854a"; g.beginPath(); g.moveTo(152, 320); g.lineTo(152, 274); g.quadraticCurveTo(175, 244, 198, 274); g.lineTo(198, 320); g.fill(); g.fillStyle = "#3f8f9a"; g.fillRect(16, 332, 318, 160); g.fillStyle = "rgba(255,248,236,0.4)"; for (var i = 0; i < 6; i++) g.fillRect(60 + i * 14, 350 + i * 13, 230 - i * 28, 5); g.fillStyle = "#fff8ec"; g.textAlign = "center"; g.font = "700 62px " + FONT; g.fillText("Agra", 175, 468); });
+    poster(395, "#24386b", function () { // a night train under a big moon
+      round(236, 130, 66, "#ffe9b8"); for (var i = 0; i < 40; i++) { g.fillStyle = "rgba(255,255,255," + rnd() + ")"; g.fillRect(16 + rnd() * 318, 16 + rnd() * 300, 3, 3); } g.fillStyle = "#3b5596"; g.beginPath(); g.moveTo(16, 330); g.lineTo(110, 200); g.lineTo(190, 300); g.lineTo(262, 226); g.lineTo(334, 320); g.lineTo(334, 400); g.lineTo(16, 400); g.fill(); g.fillStyle = "#162447"; g.fillRect(16, 384, 318, 120);
+      g.fillStyle = "#e2553d"; g.fillRect(40, 336, 130, 50); g.fillRect(178, 336, 156, 50); g.fillStyle = "#ffe08a"; for (i = 0; i < 9; i++) if (i !== 4) g.fillRect(52 + i * 32, 346, 20, 18); g.fillStyle = "rgba(255,224,138,0.35)"; for (i = 0; i < 9; i++) if (i !== 4) g.fillRect(52 + i * 32, 402, 20, 50); });
+    poster(790, "#2f7d5b", function () { // match day
+      g.strokeStyle = "rgba(255,255,255,0.55)"; g.lineWidth = 6; g.beginPath(); g.arc(175, 300, 104, 0, 7); g.moveTo(16, 300); g.lineTo(334, 300); g.stroke(); g.strokeStyle = "#fbf3df"; g.lineWidth = 10; [0, 1, 2].forEach(function (i) { g.beginPath(); g.moveTo(40 + i * 20, 470 - i * 26); g.lineTo(120 + i * 20, 382 - i * 26); g.stroke(); }); g.save(); g.translate(208, 268); g.rotate(-0.6); round(0, 0, 76, "#c9302a"); g.strokeStyle = "#fbf3df"; g.lineWidth = 5; [-9, 9].forEach(function (y) { g.beginPath(); g.moveTo(-74, y); g.lineTo(74, y); g.stroke(); }); g.restore(); g.fillStyle = "#fbf3df"; g.textAlign = "center"; g.font = "760 76px " + FONT; g.fillText("Howzat", 175, 108); });
+    show("posters", g);
+
+    g = sheet(320, 184); g.fillStyle = "#6db7ee"; g.fillRect(0, 0, 320, 184); function px(x, y, w, h, c) { g.fillStyle = c; g.fillRect(x * 8, y * 8, w * 8, h * 8); } // paused game on the telly: the dog, a gap, a flag
+    px(4, 3, 5, 1, "#fff"); px(5, 2, 3, 1, "#fff"); px(24, 4, 6, 1, "#fff"); px(0, 18, 17, 5, "#8a5a32"); px(0, 17, 17, 1, "#4fae4a"); px(22, 18, 18, 5, "#8a5a32"); px(22, 17, 18, 1, "#4fae4a"); px(13, 9, 4, 1, "#d8553a"); px(14, 7, 1, 1, "#f2c84b"); px(16, 7, 1, 1, "#f2c84b"); px(35, 8, 1, 9, "#fff"); px(31, 8, 4, 3, "#d8553a");
+    px(8, 14, 5, 2, "#d39a5b"); px(12, 12, 3, 2, "#d39a5b"); px(12, 11, 1, 1, "#d39a5b"); px(14, 11, 1, 1, "#d39a5b"); px(14, 12.4, 0.6, 0.6, "#1d1a1a"); px(7, 12, 1, 2, "#d39a5b"); px(8, 16, 1, 1, "#fbf1df"); px(12, 16, 1, 1, "#fbf1df"); show("tv", g);
+
+    g = sheet(360, 224); g.fillStyle = "#141a2a"; g.fillRect(0, 0, 360, 224); [[0, 90, "#e58ac0"], [1, 150, "#7fd1c0"], [1, 200, "#f2c84b"], [2, 120, "#dfe6f2"], [2, 176, "#7fd1c0"], [1, 60, "#e58ac0"], [0, 40, "#dfe6f2"]].forEach(function (l, i) { g.fillStyle = l[2]; g.fillRect(24 + l[0] * 26, 26 + i * 25, l[1], 11); }); show("laptop", g);
+  }
+  var RUNS = { 6: "Six. That one's on the next roof.", 4: "Four, all the way to the wall.", 1: "Got a bit of bat on it. One run." };
+  function cricket(box) {
+    var button = $("button", box), C = toy.cricket;
+    function tally() { return " " + C.total + (C.total === 1 ? " run" : " runs") + " off " + C.balls + (C.balls === 1 ? " ball." : " balls."); }
+    function over(text) { C.balls++; button.textContent = "Bowl again"; say(box, text + tally()); }
+    Rooms.miss = function () { C.done = true; over("Bowled."); };
+    button.addEventListener("click", function () {
+      var now = performance.now(), age = (now - C.bowled) / 1000;
+      if (C.bowled && !C.done && !C.runs && age < C.arrive) { // a swing: how close to the right moment was it?
+        if (C.swung) return; C.swung = now; var off = Math.abs(age - C.arrive * 0.88), runs = off < 0.09 ? 6 : off < 0.18 ? 4 : off < 0.3 ? 1 : 0; if (runs) { C.runs = runs; C.total += runs; over(RUNS[runs]); }
+      } else { C.bowled = now; C.swung = 0; C.runs = 0; C.done = false; button.textContent = "Hit"; }
+      toy.wake();
+    });
+  }
+
   function start(e) {
-    engine = e; chalkboard($('[data-toy="board"]')); cities($('[data-toy="cities"]')); cork($('[data-toy="cork"]')); piano($('[data-toy="piano"]')); printer($('[data-toy="bills"]'));
-    function paint() { drawBoard(plugged ? 1 : 0); drawCork(EMPTY); letters(); signs(); }
+    engine = e; cricket($('[data-toy="cricket"]')); chalkboard($('[data-toy="board"]')); cities($('[data-toy="cities"]')); cork($('[data-toy="cork"]')); piano($('[data-toy="piano"]')); printer($('[data-toy="bills"]'));
+    function paint() { drawBoard(plugged ? 1 : 0); drawCork(EMPTY); letters(); signs(); drawRoom(); }
     paint(); drawBill(1, TOTALS[1], "Same words, try 2"); drawBill(2, TOTALS[2], "Same words, try 3");
     if (document.fonts && document.fonts.load) Promise.all(["500", "640", "760"].map(function (w) { return document.fonts.load(w + ' 40px "Anek Latin"'); })).then(function () { paint(); drawBill(0, TOTALS[0], "Same words, try 1"); });
   }
-  return { start: start, toy: toy, press: press, weather: weather, clock: clock, city: function () {}, leaveCity: function () {} };
+  return { start: start, toy: toy, press: press, weather: weather, clock: clock, city: function () {}, leaveCity: function () {}, miss: function () {} };
 })();

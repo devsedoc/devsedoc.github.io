@@ -101,6 +101,8 @@ h1 { font-size: clamp(2.75rem, min(5.7vw, 11vh), 6rem); font-stretch: 80%; font-
 /* 5. ROOM TOYS ---------------------------------------------------- */
 .toy { margin-top: 32px; padding-top: 18px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 10px; }
 .toy__say { width: 100%; min-height: 4.4em; line-height: 1.42; }
+.toy--cricket .toy__say { min-height: 2.9em; }
+.small-start { margin-top: 20px; }
 .toy__row { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; }
 .btn--toy { min-height: 44px; padding: 3px 16px 0; background: var(--lamp); border-color: var(--lamp); color: #2a1a05; }
 .btn--toy:hover { background: #ffe0a3; }
@@ -207,6 +209,7 @@ h1 { font-size: clamp(2.75rem, min(5.7vw, 11vh), 6rem); font-stretch: 80%; font-
 }
 
 /* 11. REDUCED MOTION, NO 3D ---------------------------------------- */
+@media (prefers-reduced-motion: reduce) { .toy--cricket { display: none; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0.01ms !important; animation: none !important; } }
 /* Without WebGL 2 the building is a picture, and the toys that need it go away */
 .flat body { background: #a9d2ec url("img/building.webp") right center / cover no-repeat fixed; }
