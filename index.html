@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Devang Sharma | Full-Stack Web Developer</title>
-  <meta name="description" content="Devang Sharma, full-stack developer in Bengaluru. React, TypeScript, Node.js, MongoDB and the Gemini API. Ride down a building where every room is a project. Looking for a remote full-stack internship.">
+  <meta name="description" content="Devang Sharma, full-stack developer in Bengaluru. React, TypeScript, Node.js, MongoDB and the Gemini API. Ride down a building where every room is a project. Looking for a full-stack internship, remote or in Bengaluru.">
   <meta name="author" content="Devang Sharma">
   <link rel="canonical" href="https://devsedoc.github.io/">
   <meta property="og:type" content="website">
@@ -48,8 +48,8 @@
   <!-- The lift: one button per floor -->
   <nav class="lift" aria-label="Floors">
     <a href="#about" aria-label="Terrace: about"><b>T</b><span>About</span></a>
-    <a href="#learnloop" aria-label="Fifth floor: Learnloop"><b>5</b><span>Learnloop</span></a>
-    <a href="#modelthrift" aria-label="Fourth floor: ModelThrift"><b>4</b><span>ModelThrift</span></a>
+    <a href="#modelthrift" aria-label="Fifth floor: ModelThrift"><b>5</b><span>ModelThrift</span></a>
+    <a href="#learnloop" aria-label="Fourth floor: Learnloop"><b>4</b><span>Learnloop</span></a>
     <a href="#skycast" aria-label="Third floor: Skycast"><b>3</b><span>Skycast</span></a>
     <a href="#devdetective" aria-label="Second floor: DevDetective"><b>2</b><span>DevDetective</span></a>
     <a href="#open-source" aria-label="First floor: open source"><b>1</b><span>Open source</span></a>
@@ -62,7 +62,7 @@
     <section class="stop stop--hero" id="top" data-stop="hero" aria-labelledby="hello">
       <div class="say">
         <h1 id="hello"><span data-greeting>Hello</span> from Bengaluru, <span class="me">I'm Devang Sharma</span></h1>
-        <p class="lede">I'm a student from Agra, living in Bengaluru. I build web apps front to back, with AI built in, and I'm looking for a remote full-stack internship.</p>
+        <p class="lede">I'm a third-year Computer Science and Business Systems student at DSCE, Bengaluru, graduating in 2028. I build full-stack web apps and have <a href="#open-source">3 merged fixes in Music Blocks</a>, an open-source app. I'm looking for a full-stack internship, remote or in Bengaluru.</p>
         <div class="actions">
           <a class="btn btn--solid" href="#work">See the work</a>
           <a class="btn" href="https://drive.google.com/file/d/1S_Kn_4mSB1bEER8DArTwMffXhNS050Y7/view?usp=sharing" target="_blank" rel="noopener noreferrer">Resume<span class="visually-hidden"> (opens in a new tab)</span></a>
@@ -76,7 +76,7 @@
         <h2 id="about-title">I'm from Agra, and I came to Bengaluru to study</h2>
         <p>I'm in my third year of Computer Science and Business Systems at DSCE. If I lived on this roof, this would be my room: cricket and football, music, games, and a shelf of anime, films and books. The little Taj on the shelf is for home.</p>
         <p>I like reading a codebase end to end. On Learnloop I followed signup from the React form, through the Express API, into MongoDB, and found security bugs on the way.</p>
-        <p>I use AI coding tools every day and put the Gemini API inside my own apps. Right now I'm learning Next.js and PostgreSQL, and fixing bugs in <a href="#open-source">Music Blocks</a>, an open-source app.</p>
+        <p>I use AI coding tools every day and put the Gemini API inside my own apps. I learned Next.js and PostgreSQL by building <a href="#modelthrift">ModelThrift</a>, and I fix bugs in <a href="#open-source">Music Blocks</a>, an open-source app.</p>
         <div class="toy toy--cricket" data-toy="cricket">
           <p class="toy__say" aria-live="polite">Fancy a game? Bowl, then hit it just before it reaches the stumps.</p>
           <button class="btn btn--toy" type="button">Bowl</button>
@@ -86,7 +86,39 @@
 
     <div id="work">
 
-      <!-- FIFTH FLOOR: Learnloop, a classroom -->
+      <!-- FIFTH FLOOR: ModelThrift, an accounts office -->
+      <article id="modelthrift" aria-labelledby="t-modelthrift">
+        <div class="stop" data-stop="thrift">
+          <div class="say">
+            <h2 id="t-modelthrift">ModelThrift</h2>
+            <p>Shows teams what they spend on LLM APIs each month and how much cheaper models, caching, batching and routing would save, using list prices for 25 models from 6 providers. Built with help from AI coding tools.</p>
+            <p class="links">
+              <a class="btn btn--solid" href="https://modelthrift.vercel.app" target="_blank" rel="noopener noreferrer">Visit<span class="visually-hidden"> ModelThrift (opens in a new tab)</span></a>
+              <a class="btn" href="https://www.youtube.com/watch?v=AaVxza98kHQ" target="_blank" rel="noopener noreferrer">Demo video<span class="visually-hidden">: ModelThrift on YouTube (opens in a new tab)</span></a>
+              <a class="btn" href="https://github.com/devsedoc/llm-cost-optimizer" target="_blank" rel="noopener noreferrer">Code<span class="visually-hidden">: ModelThrift on GitHub (opens in a new tab)</span></a>
+            </p>
+            <div class="toy" data-toy="bills">
+              <p class="toy__say" aria-live="polite">I described the same workload three times and got three different bills. Print them.</p>
+              <button class="btn btn--toy" type="button" data-print>Print a bill</button>
+              <button class="btn btn--toy" type="button" data-fix aria-pressed="false">Fix the bill</button>
+            </div>
+          </div>
+        </div>
+        <div class="stop stop--sheet sheet--thrift" data-stop="thriftClose">
+          <div class="sheet">
+            <h3>What I did on it</h3>
+            <ul class="did">
+              <li><b>A plain-English box</b> Describe how your team uses AI and Gemini fills in the form, checked against a schema, with guessed values marked. The form still works if the AI fails.</li>
+              <li><b>One bill, not three</b> The same description gave $2,182, $2,475 and $847. I tightened the prompt and moved the token maths into code.</li>
+              <li><b>Reports</b> Shareable, saved in Postgres and sent by email, with a $5 daily cap on AI spending.</li>
+              <li><b>123 tests</b> 114 unit and 9 in the browser, run in CI on every push.</li>
+            </ul>
+            <p class="stack">Next.js, TypeScript, PostgreSQL, Gemini API, Vitest, Vercel</p>
+          </div>
+        </div>
+      </article>
+
+      <!-- FOURTH FLOOR: Learnloop, a classroom -->
       <article id="learnloop" aria-labelledby="t-learnloop">
         <div class="stop" data-stop="learn">
           <div class="say">
@@ -113,37 +145,6 @@
               <li><b>Redesign</b> Every page, a course player that works on phones, and fixes to the forms, checkout and catalogue API.</li>
             </ul>
             <p class="stack">React, Redux Toolkit, Tailwind CSS, Node.js, Express, MongoDB, JWT, Gemini API, Razorpay, Cloudinary</p>
-          </div>
-        </div>
-      </article>
-
-      <!-- FOURTH FLOOR: ModelThrift, an accounts office -->
-      <article id="modelthrift" aria-labelledby="t-modelthrift">
-        <div class="stop" data-stop="thrift">
-          <div class="say">
-            <h2 id="t-modelthrift">ModelThrift</h2>
-            <p>Shows teams what they spend on LLM APIs each month and how much cheaper models, caching, batching and routing would save, using list prices for 25 models from 6 providers. Built with help from AI coding tools.</p>
-            <p class="links">
-              <a class="btn btn--solid" href="https://modelthrift.vercel.app" target="_blank" rel="noopener noreferrer">Visit<span class="visually-hidden"> ModelThrift (opens in a new tab)</span></a>
-              <a class="btn" href="https://github.com/devsedoc/llm-cost-optimizer" target="_blank" rel="noopener noreferrer">Code<span class="visually-hidden">: ModelThrift on GitHub (opens in a new tab)</span></a>
-            </p>
-            <div class="toy" data-toy="bills">
-              <p class="toy__say" aria-live="polite">I described the same workload three times and got three different bills. Print them.</p>
-              <button class="btn btn--toy" type="button" data-print>Print a bill</button>
-              <button class="btn btn--toy" type="button" data-fix aria-pressed="false">Fix the bill</button>
-            </div>
-          </div>
-        </div>
-        <div class="stop stop--sheet sheet--thrift" data-stop="thriftClose">
-          <div class="sheet">
-            <h3>What I did on it</h3>
-            <ul class="did">
-              <li><b>A plain-English box</b> Describe how your team uses AI and Gemini fills in the form, checked against a schema, with guessed values marked. The form still works if the AI fails.</li>
-              <li><b>One bill, not three</b> The same description gave $2,182, $2,475 and $847. I tightened the prompt and moved the token maths into code.</li>
-              <li><b>Reports</b> Shareable, saved in Postgres and sent by email, with a $5 daily cap on AI spending.</li>
-              <li><b>123 tests</b> 114 unit and 9 in the browser, run in CI on every push.</li>
-            </ul>
-            <p class="stack">Next.js, TypeScript, PostgreSQL, Gemini API, Vitest, Vercel</p>
           </div>
         </div>
       </article>
@@ -242,11 +243,11 @@
         <h2 id="skills-title">What I work with</h2>
         <dl class="skills">
           <div><dt>AI</dt><dd>Gemini API, LLM integration, structured JSON outputs, prompt engineering, AI coding tools</dd></div>
-          <div><dt>Frontend</dt><dd>React, Redux Toolkit, React Router, Tailwind CSS, Vite, HTML and CSS</dd></div>
+          <div><dt>Frontend</dt><dd>React, Redux Toolkit, React Router, Next.js (used in ModelThrift), Tailwind CSS, Vite, HTML and CSS</dd></div>
           <div><dt>Backend</dt><dd>Node.js, Express.js, REST APIs, JWT authentication</dd></div>
-          <div><dt>Database</dt><dd>MongoDB, Mongoose. Learning PostgreSQL</dd></div>
+          <div><dt>Database</dt><dd>MongoDB, Mongoose, PostgreSQL (used in ModelThrift)</dd></div>
           <div><dt>Languages</dt><dd>JavaScript, TypeScript, Python, C++</dd></div>
-          <div><dt>Tools</dt><dd>Vitest, Jest, Git and GitHub, GitHub Actions, Vercel, Render. Learning Next.js</dd></div>
+          <div><dt>Tools</dt><dd>Vitest, Jest, Git and GitHub, GitHub Actions, Vercel, Render</dd></div>
         </dl>
         <p class="small-start">I started small, with <a href="https://github.com/devsedoc/razorpayClone" target="_blank" rel="noopener noreferrer">a copy of the Razorpay page</a>, <a href="https://github.com/devsedoc/tictactoe" target="_blank" rel="noopener noreferrer">tic-tac-toe</a> and <a href="https://github.com/devsedoc/password-generator" target="_blank" rel="noopener noreferrer">a password generator</a>.</p>
       </div>
@@ -256,7 +257,7 @@
     <section class="stop stop--street" id="contact" data-stop="street" aria-labelledby="contact-title">
       <div class="say">
         <h2 id="contact-title">You've reached the street. Say hello</h2>
-        <p>I'm looking for a remote full-stack internship. If you have one, or just want to talk about code or cricket, email me. I'd like to hear from you.</p>
+        <p>I'm looking for a full-stack internship, remote or in Bengaluru. If you have one, or just want to talk about code or cricket, email me. I'd like to hear from you.</p>
         <a class="email" href="mailto:devaangsharmaa@gmail.com">devaangsharmaa<wbr>@gmail.com</a>
         <ul class="links">
           <li><a class="btn" href="https://github.com/devsedoc" target="_blank" rel="noopener noreferrer">GitHub<span class="visually-hidden"> (opens in a new tab)</span></a></li>
@@ -288,7 +289,7 @@
       <div class="chat__chips" id="chat-chips">
         <button type="button">What has Devang built?</button>
         <button type="button">How does the AI feature in Learnloop work?</button>
-        <button type="button">Is he open to remote internships?</button>
+        <button type="button">Is Devang open to internships?</button>
       </div>
       <form class="chat__form" id="chat-form">
         <label class="visually-hidden" for="chat-input">Your question</label>

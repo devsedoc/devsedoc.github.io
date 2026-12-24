@@ -113,12 +113,12 @@
 
     /* ---- the shell ------------------------------------------------ */
     var MINT = "#c4e2d3", CREAM = "#fbf3df", OXIDE = "#a8412c";
-    // paint inside: ground, music, detective, sky, thrift, learn
-    var paint = ["#e8d9b5", "#ef8d78", "#6f3036", "#2f5688", "#a9cfa0", "#efb544"];
-    var side = ["#dccba2", "#e67f6b", "#642a30", "#2a4e7d", "#9cc493", "#e5a836"];
-    var ground = [MAT.tiles, MAT.wood, MAT.wood, MAT.tiles, MAT.tiles, MAT.gloss];
-    var floorColor = ["#cfc3a4", "#b9784a", "#7e4a2c", "#dfe6e4", "#e9dcc0", "#b04a33"];
-    var backHole = [null, [1.5, 1.3, 2.7, 2.9], null, [-2.75, 0.95, 0.75, 3.15], [-0.3, 1.5, 0.75, 2.95], [1.45, 1.55, 2.75, 2.95]];
+    // paint inside: ground, music, detective, sky, learn, thrift
+    var paint = ["#e8d9b5", "#ef8d78", "#6f3036", "#2f5688", "#efb544", "#a9cfa0"];
+    var side = ["#dccba2", "#e67f6b", "#642a30", "#2a4e7d", "#e5a836", "#9cc493"];
+    var ground = [MAT.tiles, MAT.wood, MAT.wood, MAT.tiles, MAT.gloss, MAT.tiles];
+    var floorColor = ["#cfc3a4", "#b9784a", "#7e4a2c", "#dfe6e4", "#b04a33", "#e9dcc0"];
+    var backHole = [null, [1.5, 1.3, 2.7, 2.9], null, [-2.75, 0.95, 0.75, 3.15], [1.45, 1.55, 2.75, 2.95], [-0.3, 1.5, 0.75, 2.95]];
     for (var f = 0; f < 6; f++) {
       k.push().move(0, f * FLOOR, 0);
       k.box(-3.5, -0.38, -4.8, 3.5, 0, 0.14, OXIDE, { bevel: 0.03, face: { "-y": "#f4efe2", "+y": floorColor[f] }, faceMat: { "+y": ground[f] }, density: 13 });
@@ -126,15 +126,15 @@
       if (f) {
         wallZ(-3.5, 0, 3.5, h, -4.8, BACK, paint[f], MINT, backHole[f]);
         wallX(-3.5, -HALF, 0, h, BACK, 0, MINT, side[f]);
-        wallX(HALF, 3.5, 0, h, BACK, 0, side[f], MINT, f === 5 || f === 2 ? null : [-3.1, 1.3, -1.7, 2.9]);
+        wallX(HALF, 3.5, 0, h, BACK, 0, side[f], MINT, f === 4 || f === 2 ? null : [-3.1, 1.3, -1.7, 2.9]);
         if (backHole[f]) { var b = backHole[f]; k.at((b[0] + b[2]) / 2, b[1], -4.68, function () { grille(b[2] - b[0], b[3] - b[1], f === 3 ? 14 : 7, CREAM, "#5b6f6c"); }); }
-        if (f !== 5 && f !== 2) k.push().move(3.4, 1.3, -2.4).ry(90), grille(1.4, 1.6, 7, CREAM, "#5b6f6c"), k.pop();
+        if (f !== 4 && f !== 2) k.push().move(3.4, 1.3, -2.4).ry(90), grille(1.4, 1.6, 7, CREAM, "#5b6f6c"), k.pop();
         k.box(-HALF, 0, BACK, HALF, 0.14, BACK + 0.03, f === 2 ? "#4a1f1f" : CREAM, { skip: "-y-z", bevel: 0.008 }); // skirting
       }
       // painted columns at the open front
       k.box(-3.56, 0, -0.16, -3.24, h, 0.1, CREAM, { skip: "-y+y" }); k.box(3.24, 0, -0.16, 3.56, h, 0.1, CREAM, { skip: "-y+y" });
       if (f) { // a sun shade over the side window, and a pipe down the wall
-        if (f !== 5 && f !== 2) k.box(3.5, 2.98, -3.3, 4.05, 3.06, -1.5, OXIDE);
+        if (f !== 4 && f !== 2) k.box(3.5, 2.98, -3.3, 4.05, 3.06, -1.5, OXIDE);
       }
       k.pop();
     }
@@ -144,15 +144,15 @@
     k.box(-3.6, -0.38, -4.9, 3.6, 0, 0.24, OXIDE, { bevel: 0.03, face: { "-y": "#f4efe2", "+y": "#c9b99a" }, density: 13 });
     k.pop();
 
-    /* ---- LEARNLOOP, fifth floor: a classroom ----------------------- */
-    k.push().move(0, 20, 0);
+    /* ---- LEARNLOOP, fourth floor: a classroom ---------------------- */
+    k.push().move(0, 16, 0);
     k.box(-3.02, 1.02, BACK, 0.92, 3.18, BACK + 0.07, "#8a5a32"); // chalkboard
     k.at(-1.05, 2.1, BACK + 0.0715, function () { panel("board", 3.76, 1.98); });
     k.box(-2.8, 0.94, BACK + 0.05, 0.7, 0.99, BACK + 0.2, "#8a5a32", { bevel: 0.01 });
     [["#ffffff", -2.2], ["#f2c84b", -1.95], ["#e88a9a", -1.76]].forEach(function (c) { k.rod([[c[1], 1.005, BACK + 0.13], [c[1] + 0.12, 1.005, BACK + 0.13]], 0.014, c[0], { seg: 6 }); });
     k.box(-0.2, 0.99, BACK + 0.07, 0.12, 1.07, BACK + 0.18, "#4a5b6a", { bevel: 0.015 });
     k.push().move(2.1, 0, -2.75).ry(-7); desk(2.2, 1.15, "#b06a3a", "#8a4c28");
-    k.at(-0.12, 1, -0.12, function () { monitor("learnloop-home", 5); }); k.push().move(0.86, 1, 0.12).ry(-12); phone("learnloop-signup"); k.pop();
+    k.at(-0.12, 1, -0.12, function () { monitor("learnloop-home", 4); }); k.push().move(0.86, 1, 0.12).ry(-12); phone("learnloop-signup"); k.pop();
     k.at(-0.92, 1, 0.3, function () { pile(3, 0.26, 0.34, ["#c8432f", "#2f6d8a", "#f1e6c8", "#3f7d55"]); }); k.pop();
     k.push().move(1.9, 0, -1.55).ry(0); k.pop();
     [[-2.05, -2.55], [-2.05, -1.05], [0.05, -1.05], [-0.1, -2.6]].forEach(function (p, i) { // desks and benches
@@ -169,11 +169,11 @@
     k.at(-2.75, 0, -4.05, function () { plant(0.2, 0.34, "#c2623d", 10, 0.6, 0.62); });
     k.push().move(HALF, 0.02, -0.98).ry(-90); k.at(0, 0, 0, function () { shelf(1.62, 2.15, 0.34, 4, "#9a5b30", function (i, w, hh) { if (i === 3) { k.at(0.3, 0, 0.14, function () { globe(); }); k.at(0.72, 0, 0.02, function () { books(w - 0.72, hh, ["#c8432f", "#2f6d8a", "#f1e6c8", "#3f7d55", "#f2c84b"]); }); } else books(w, hh, ["#c8432f", "#2f6d8a", "#f1e6c8", "#3f7d55", "#e79a3a", "#7a3f63"]); }); }); k.pop();
     function globe() { k.can(0, 0, 0, 0.12, 0.09, 0.03, "#5a3820"); k.rod([[0, 0.02, 0], [0, 0.08, 0]], 0.015, "#c9a24a"); k.ball(0, 0.24, 0, 0.16, "#3f8fb0", { mat: MAT.gloss }); k.rod([[-0.13, 0.12, 0], [-0.19, 0.24, 0], [-0.12, 0.38, 0], [0.02, 0.43, 0]], 0.01, "#c9a24a", { mat: MAT.metal }); k.push().move(0.05, 0.28, 0.115).ry(20).scale(1, 0.8, 0.45).ball(0, 0, 0, 0.09, "#7fb069", { rings: 6, seg: 9 }).pop(); k.push().move(-0.08, 0.19, 0.11).ry(-35).scale(0.7, 1, 0.4).ball(0, 0, 0, 0.075, "#7fb069", { rings: 6, seg: 9 }).pop(); }
-    pendant(-1.1, 3.6, -1.9, 0.62, "#2f7d62", 5, 15); pendant(1.7, 3.6, -1.6, 0.62, "#2f7d62", 5, 11);
+    pendant(-1.1, 3.6, -1.9, 0.62, "#2f7d62", 4, 15); pendant(1.7, 3.6, -1.6, 0.62, "#2f7d62", 4, 11);
     k.pop();
 
-    /* ---- MODELTHRIFT, fourth floor: an accounts office -------------- */
-    k.push().move(0, 16, 0);
+    /* ---- MODELTHRIFT, fifth floor: an accounts office --------------- */
+    k.push().move(0, 20, 0);
     var REDS = ["#b8322a", "#a52a26", "#c73f30", "#b8322a", "#8e2422"];
     k.push().move(-2.05, 0, BACK + 0.02); shelf(2.1, 3.0, 0.42, 5, "#7a4a2a", function (i, w, hh) {
       if (i === 2) { k.at(0.02, 0, 0, function () { books(0.8, hh, REDS); }); k.at(1.3, 0, 0.18, function () { pile(4, 0.42, 0.3, REDS); }); }
@@ -190,14 +190,14 @@
     });
     k.at(-0.85, 1.06, 0.05, function () { for (var i = 0; i < 4; i++) k.can((i % 2) * 0.15 - 0.05, 0, i > 1 ? 0.16 : 0, 0.062, 0.062, 0.05 + rnd() * 0.2, "#e2b33c", { mat: MAT.metal, seg: 16 }); }); k.pop();
     // desk
-    k.push().move(1.95, 0, -2.7).ry(-8); desk(2.25, 1.15, "#9c5f35", "#74421f"); k.at(-0.12, 1, -0.12, function () { monitor("modelthrift-report", 4); }); k.push().move(0.88, 1, 0.12).ry(-12); phone("modelthrift-phone"); k.pop();
+    k.push().move(1.95, 0, -2.7).ry(-8); desk(2.25, 1.15, "#9c5f35", "#74421f"); k.at(-0.12, 1, -0.12, function () { monitor("modelthrift-report", 5); }); k.push().move(0.88, 1, 0.12).ry(-12); phone("modelthrift-phone"); k.pop();
     k.at(-0.9, 1, 0.32, function () { k.push().ry(16).box(-0.13, 0, -0.18, 0.13, 0.045, 0.18, "#2f3a3c", { bevel: 0.012 }).box(-0.1, 0.045, -0.15, 0.1, 0.052, -0.08, "#a9c9a5", { bevel: 0 }); for (var r = 0; r < 4; r++) for (var c = 0; c < 4; c++) k.box(-0.1 + c * 0.052, 0.045, -0.055 + r * 0.05, -0.062 + c * 0.052, 0.058, -0.02 + r * 0.05, c === 3 ? "#e79a3a" : "#e8e4da", { bevel: 0, density: 5, skip: "-y" }); k.pop(); }); k.pop();
     // steel safe with a balance on top
     k.push().move(2.72, 0, -4.02); k.box(-0.48, 0.05, -0.46, 0.48, 1.3, 0.46, "#5f7c86", { mat: MAT.metal, bevel: 0.03 }); k.box(-0.42, 0.12, 0.46, 0.42, 1.23, 0.5, "#6d8c97", { mat: MAT.metal, skip: "-z" }); k.push().move(0.1, 0.72, 0.5).rx(90).can(0, 0, 0, 0.11, 0.09, 0.05, "#d8dcd8", { mat: MAT.metal }).pop(); k.rod([[-0.24, 0.6, 0.53], [-0.24, 0.84, 0.53]], 0.022, "#d8dcd8", { mat: MAT.metal });
     k.at(0, 1.3, 0, function () { k.can(0, 0, 0, 0.17, 0.13, 0.05, "#c9a24a", { mat: MAT.metal }); k.rod([[0, 0.04, 0], [0, 0.62, 0]], 0.02, "#c9a24a", { mat: MAT.metal }); k.rod([[-0.36, 0.54, 0], [0, 0.6, 0], [0.36, 0.66, 0]], 0.014, "#c9a24a", { mat: MAT.metal }); [[-0.36, 0.54], [0.36, 0.66]].forEach(function (p) { k.rod([[p[0], p[1], 0], [p[0] - 0.1, p[1] - 0.32, 0]], 0.005, "#c9a24a", { seg: 4 }); k.rod([[p[0], p[1], 0], [p[0] + 0.1, p[1] - 0.32, 0]], 0.005, "#c9a24a", { seg: 4 }); k.can(p[0], p[1] - 0.36, 0, 0.07, 0.13, 0.04, "#c9a24a", { mat: MAT.metal }); }); }); k.pop();
     k.push().move(1.9, 2.55, BACK).box(-0.36, -0.5, 0, 0.36, 0.42, 0.03, "#fbf6e8", { bevel: 0.006 }).box(-0.36, 0.2, 0.03, 0.36, 0.42, 0.036, "#c8432f", { bevel: 0 }); for (i = 0; i < 28; i++) k.box(-0.3 + (i % 7) * 0.088, 0.1 - Math.floor(i / 7) * 0.13, 0.03, -0.25 + (i % 7) * 0.088, 0.15 - Math.floor(i / 7) * 0.13, 0.033, i % 7 ? "#6b7270" : "#c8432f", { bevel: 0, density: 4, skip: "-z" }); k.pop();
     k.push().move(0.85, 0, -1.0).ry(200); chair("#c8432f", "#33413f"); k.pop();
-    pendant(-1.45, 3.6, -1.7, 0.7, "#c8432f", 4, 14); pendant(1.6, 3.6, -1.7, 0.6, "#c8432f", 4, 12);
+    pendant(-1.45, 3.6, -1.7, 0.7, "#c8432f", 5, 14); pendant(1.6, 3.6, -1.7, 0.6, "#c8432f", 5, 12);
     k.pop();
 
     /* ---- SKYCAST, third floor: a weather room ----------------------- */

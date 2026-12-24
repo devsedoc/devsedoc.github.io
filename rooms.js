@@ -16,7 +16,7 @@ var Rooms = (function () {
   function say(box, text) { $(".toy__say", box).textContent = text; }
   var dice = 3; function rnd() { dice = (dice * 16807) % 2147483647; return dice / 2147483647; }
 
-  /* ---- fifth floor: the chalkboard -------------------------------- */
+  /* ---- fourth floor: the chalkboard ------------------------------- */
   var LINES = ["{", '  "firstName": "Asha",', '  "email": "asha@example.com",', '  "password": "$2b$10$Xk\u2026",', '  "token": "8f41c\u2026",', '  "accountType": "Student"', "}"];
   var board, plugged = false;
   function drawBoard(wipe) { // wipe runs 0 to 1 as the duster crosses the two leaked lines
@@ -48,7 +48,7 @@ var Rooms = (function () {
     });
   }
 
-  /* ---- fourth floor: the bill printer ------------------------------ */
+  /* ---- fifth floor: the bill printer ------------------------------- */
   var TOTALS = ["$2,182", "$2,475", "$847"], printed = 0; // the three real answers
   function drawBill(slot, total, note, good) {
     var g = sheet(384, 650), y = 650; g.fillStyle = "#fffdf6"; g.fillRect(0, 0, 384, y); g.fillStyle = "#1d2426"; g.textAlign = "center";
