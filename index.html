@@ -19,7 +19,7 @@
   <link rel="apple-touch-icon" href="img/icon-180.png">
   <link rel="preload" href="fonts/anek.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
-  <script>/* the right ink for this hour in Bengaluru, before the first paint */ (function (m) { document.documentElement.className = m < 389 || m >= 1092 ? "js dark" : "js"; })((Date.now() / 6e4 + 330) % 1440);</script>
+  <script>/* the right ink for this hour in Bengaluru, before the first paint */ (function (m) { document.documentElement.className = m < 389 || m >= 1092 ? "js step dark" : "js step"; })((Date.now() / 6e4 + 330) % 1440);</script>
   <script defer src="light.js"></script>
   <script defer src="kit.js"></script>
   <script defer src="building.js"></script>
@@ -89,7 +89,7 @@
   <main id="main">
 
     <!-- data-stop names the camera position in tour.js -->
-    <section class="stop stop--hero" id="top" data-stop="hero" aria-labelledby="hello">
+    <section class="stop stop--hero is-on" id="top" data-stop="hero" aria-labelledby="hello">
       <div class="say">
         <h1 id="hello">Devang Sharma</h1>
         <p class="role">Full-stack web developer</p>

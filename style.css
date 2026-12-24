@@ -1,6 +1,7 @@
 /* =================================================================
    Devang Sharma portfolio: "The building"
-   The scene is a fixed canvas; the page scrolls over it the normal way.
+   The scene is a fixed canvas. On wide windows the page moves one stop
+   at a time; on small ones it scrolls the normal way.
    Words sit on the left of the sky, details on a plain sheet beside the
    room. html.dark means the sky behind is dark.
 
@@ -202,6 +203,20 @@ h1 { font-size: clamp(2.75rem, min(5.6vw, 11vh), 5.75rem); font-stretch: 92%; fo
 @media (min-width: 861px) and (max-height: 760px) {
   .toy { margin-top: 20px; padding-top: 14px; } .toy__say { min-height: 0; } .say > p { margin-top: 12px; } .say .links { margin-top: 16px; } h2 { font-size: 2.5rem; } body { font-size: 1.0625rem; }
   .did li { padding: 9px 0 7px; } .did { margin-top: 14px; } .stop--street .foot { margin-top: 24px; }
+}
+
+/* ONE STOP AT A TIME (wide windows): the page snaps to each stop, and the
+   words are held still and fade in once the camera has arrived */
+@media screen and (min-width: 861px) {
+  .step { scroll-snap-type: y mandatory; }
+  .step .stop { min-height: 0; height: 100vh; height: 100svh; margin: 0; padding: 0; scroll-snap-align: start; scroll-snap-stop: always; }
+  .step .say, .step .sheet { position: fixed; zoom: var(--fit, 1); overflow-y: auto; scrollbar-width: thin; align-content: safe center; opacity: 0; transition: opacity 160ms, background-color 250ms; }
+  .step .say { left: calc((var(--pad) - 8px) / var(--fit, 1)); top: calc(var(--top) / var(--fit, 1)); bottom: 0; width: calc(min(30vw, 500px) / var(--fit, 1) + 16px); padding: 20px 8px; }
+  .step .stop--hero .say { width: calc(min(52vw, 860px) / var(--fit, 1)); }
+  .step .stop--street .say { width: calc(min(40vw, 620px) / var(--fit, 1)); }
+  .step .sheet { display: block; left: 0; top: 0; bottom: 0; min-height: 0; width: calc(40vw / var(--fit, 1)); padding: calc(var(--top) / var(--fit, 1) + 20px) clamp(28px, 3.2vw, 56px) 20px calc(var(--pad) / var(--fit, 1)); }
+  .step .is-on .say, .step .is-on .sheet { opacity: 1; transition-duration: 280ms, 250ms; }
+  .step .stop:not(.is-on) * { pointer-events: none; }
 }
 
 /* 11. REDUCED MOTION, NO 3D ---------------------------------------- */

@@ -31,11 +31,41 @@
   document.addEventListener("keydown", function (e) { if (e.key !== "Escape") return; var open = menus.filter(function (b) { return b.getAttribute("aria-expanded") === "true"; })[0]; if (open) { menu(null); open.focus(); } });
   document.addEventListener("click", function (e) { if (!e.target.closest("[data-menu], .scene__panel") || e.target.closest(".top__nav a")) menu(null); });
 
+  /* On a wide window the page moves one stop at a time and the words stay put:
+     html.step holds them still (style.css) and .is-on shows one stop's words */
+  var shownWords = -1, free = 0, lastWheel = 0, lastPush = 0, pushed = 0;
+  function stepped() { return root.classList.contains("step") && innerWidth > 860; }
+  function words(i) { if (i === shownWords) return; shownWords = i; stopsOnPage.forEach(function (el, n) { el.classList.toggle("is-on", n === i); }); }
+  function nearStop() { return Math.max(0, Math.min(stopsOnPage.length - 1, Math.round(scrollY / stopsOnPage[0].offsetHeight))); }
+  function box(el) { return el.querySelector(".say, .sheet"); }
+  function goTo(i) { i = Math.max(0, Math.min(stopsOnPage.length - 1, i)); scrollTo({ top: stopsOnPage[i].getBoundingClientRect().top + scrollY, behavior: still.matches ? "auto" : "smooth" }); }
+  /* Long text in a short window gets a little smaller; past that, it scrolls on its own */
+  function fit() {
+    var on = stepped(); stopsOnPage.forEach(function (el) { var b = box(el), z = 1; b.style.removeProperty("--fit"); while (on && z > 0.8 && b.scrollHeight > b.clientHeight + 1) { z -= 0.03; b.style.setProperty("--fit", z.toFixed(2)); } });
+  }
+  function own(e, down) { // is there still text to scroll under the pointer?
+    var b = e.target.closest && e.target.closest(".say, .sheet"); return b && b.scrollHeight > b.clientHeight + 2 && (down ? b.scrollTop + b.clientHeight < b.scrollHeight - 2 : b.scrollTop > 2);
+  }
+  /* One turn of the wheel, or one swipe on a touchpad, is one stop */
+  addEventListener("wheel", function (e) {
+    if (!stepped() || e.ctrlKey || !e.deltaY || Math.abs(e.deltaX) > Math.abs(e.deltaY) || (e.target.closest && e.target.closest(".chat")) || own(e, e.deltaY > 0)) return;
+    e.preventDefault(); var now = performance.now(), push = Math.abs(e.deltaY) * (e.deltaMode ? 33 : 1), fresh = now - lastWheel > 160 || push > lastPush * 1.6 + 8;
+    if (now - lastWheel > 160) pushed = 0; lastWheel = now; lastPush = push; if (now < free || !(fresh || pushed)) return; // what is left of the last swipe
+    pushed += e.deltaY; if (Math.abs(pushed) < 24) return; var way = pushed > 0 ? 1 : -1; pushed = 0; free = now + 620; goTo(nearStop() + way);
+  }, { passive: false });
+  addEventListener("keydown", function (e) {
+    if (!stepped() || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || (e.key === " " && /^(BUTTON|A)$/.test(e.target.tagName))) return;
+    var way = e.key === "ArrowDown" || e.key === "PageDown" || (e.key === " " && !e.shiftKey) ? 1 : e.key === "ArrowUp" || e.key === "PageUp" || e.key === " " ? -1 : 0; if (!way) return;
+    e.preventDefault(); if (performance.now() < free) return; free = performance.now() + 420; goTo(nearStop() + way);
+  });
+  /* Tab reaches every floor's links, so go to the floor they are on */
+  $("main").addEventListener("focusin", function (e) { if (!stepped()) return; var i = stopsOnPage.indexOf(e.target.closest("[data-stop]")); if (i >= 0 && i !== nearStop() && e.target.matches(":focus-visible")) goTo(i); });
+
   /* The words come first. The building starts once they are on screen */
   var live = false;
-  function goFlat() { live = false; root.classList.add("flat"); root.classList.remove("dark", "live"); } // no 3D: a picture of the building instead
-  function plain() { if (!live) sections(scrollY > innerHeight * 0.6 ? 1 : 0); }
-  addEventListener("scroll", plain, { passive: true }); plain(); Rooms.start();
+  function goFlat() { live = false; root.classList.add("flat"); root.classList.remove("dark", "live", "step"); fit(); } // no 3D: a picture of the building instead
+  function plain() { if (live) return; sections(stepped() ? nearStop() : scrollY > innerHeight * 0.6 ? 1 : 0); words(nearStop()); }
+  addEventListener("scroll", plain, { passive: true }); fit(); plain(); Rooms.start(); if (document.fonts) document.fonts.ready.then(fit);
   if (!window.WebGL2RenderingContext) return goFlat();
   requestAnimationFrame(function () { setTimeout(function () { Engine.start(canvas, function (engine) { if (engine) run(engine); else goFlat(); }); }, 0); });
 
@@ -62,7 +92,7 @@
   /* Fit each stop into the free part of the window. Runs on resize, never while scrolling */
   function measure() {
     var ww = innerWidth, hh = canvas.clientHeight; small = ww <= 860; W = ww; H = hh; headHigh = $(".top").offsetHeight;
-    var view = innerHeight, max = root.scrollHeight - view;
+    fit(); var view = innerHeight, max = root.scrollHeight - view;
     path.forEach(function (s, i) {
       var x0, x1, y0, y1;
       if (small) { x0 = 8; x1 = ww - 8; y0 = headHigh + 8; y1 = view * 0.54 - 10; if (i === 0) { y0 = textEnd = Math.max(view * 0.5, $(".stop--hero .say").getBoundingClientRect().bottom + scrollY + 8); y1 = y0 + view; } }
@@ -72,7 +102,7 @@
       var unit = Math.min((x1 - x0) / s.wide, (y1 - y0) / s.high); // pixels per metre at the target
       s.dist = hh / (2 * Math.tan(FOV / 2) * unit); s.sx = (x0 + x1) / ww - 1; s.sy = 1 - (y0 + y1) / hh; if (small && i === 0) s.sy = 1 - 2 * (y0 + s.high * unit * 0.5) / hh;
     });
-    tops = stopsOnPage.map(function (el, i) { var r = el.getBoundingClientRect(), t = r.top + scrollY; if (i === 0 || small) return i ? t : 0; var words = el.querySelector("h2, h3").getBoundingClientRect().top + scrollY; return Math.min(t + r.height / 2 - view / 2, words - headHigh - 20); }); // text taller than the window starts at its heading
+    tops = stopsOnPage.map(function (el, i) { var r = el.getBoundingClientRect(), t = r.top + scrollY; if (stepped()) return t; if (i === 0 || small) return i ? t : 0; var words = el.querySelector("h2, h3").getBoundingClientRect().top + scrollY; return Math.min(t + r.height / 2 - view / 2, words - headHigh - 20); }); // text taller than the window starts at its heading
     tops[tops.length - 1] = max; for (var i = tops.length - 2; i > 0; i--) tops[i] = Math.min(tops[i], tops[i + 1] - 1);
     var h1 = document.createRange(); h1.selectNodeContents($(".stop--hero .say")); wordsEnd = 0; [].forEach.call(h1.getClientRects(), function (b) { if (b.width < ww * 0.9) wordsEnd = Math.max(wordsEnd, b.right / ww); });
   }
@@ -168,6 +198,7 @@
   function render(now, dt) {
     var goal = place(scrollY); if (still.matches) { at.x = Math.round(goal); at.v = 0; } else at.to(goal, dt);
     var s = at.x, near = Math.max(0, Math.min(path.length - 1, Math.round(goal))); if (near !== shownStop) { if (city && shownStop >= 0 && stopsOnPage[near].closest("#skycast") == null) { Rooms.leaveCity(); setCity(null); } shownStop = near; sections(near); }
+    var spot = Math.round(goal); words(Math.abs(goal - spot) < 0.04 && Math.abs(s - spot) < 0.2 ? spot : -1); // the words leave before the camera does, and come back as it arrives
     var c = mixStops(s); liftY = c.lift; lookX.to(mouse.x, dt); lookY.to(mouse.y, dt); if (hop.y > 0 || hop.v > 0) { hop.v -= 9 * dt; hop.y += hop.v * dt; if (hop.y < 0) hop.y = hop.v = 0; busy = now; }
     // the time of day eases towards where it should be
     var want = wanted() + turns * 1440, gap = want - minutes; if (Math.abs(gap) > 720 && held == null) { nearest(); gap = wanted() + turns * 1440 - minutes; } minutes += still.matches ? gap : gap * (1 - Math.exp(-dt * (held != null ? 14 : 6)));
@@ -194,7 +225,7 @@
   }
 
   /* 6. THE LOOP, and a quieter picture if the graphics chip can't keep up -- */
-  var ready = false, last = 0, odd = false, sharp = 1, slow = 0, fine = 0, typical = 16.7, warm = 0;
+  var ready = false, last = 0, odd = false, sharp = 1, slow = 0, fine = 0, typical = 16.7, warm = 0, smaller = false;
   function resize(force) {
     var w = innerWidth, h = canvas.clientHeight; if (!force && w === W && Math.abs(h - H) < 2) return;
     measure(); size();
@@ -205,8 +236,8 @@
     var gap = now - last, dt = Math.min(0.05, Math.max(0.001, gap / 1000)); 
     // nothing moving but the clouds, the fans and the dog's tail: every other frame will do
     odd = !odd; if (!still.matches && now - busy > 2500 && (odd || paused)) return;
-    last = now; clock += still.matches || paused ? 0 : Math.min(dt, 0.05); render(now, dt);
-    if (now - busy < 2500 && gap < 200 && ++warm > 40) { if (gap > typical * 1.55) { slow++; } else fine++; if (slow + fine >= 90) { if (slow > 22 && sharp > 0.55) { sharp *= 0.84; size(); warm = 0; } slow = fine = 0; } }
+    last = now; if (smaller) { smaller = false; size(); } /* resizing wipes the canvas, so only just before drawing */ clock += still.matches || paused ? 0 : Math.min(dt, 0.05); render(now, dt);
+    if (now - busy < 2500 && gap < 200 && ++warm > 40) { if (gap > typical * 1.55) { slow++; } else fine++; if (slow + fine >= 90) { if (slow > 22 && sharp > 0.55) { sharp *= 0.84; smaller = true; warm = 0; } slow = fine = 0; } }
   }
   addEventListener("resize", function () { resize(false); wake(); }); addEventListener("scroll", wake, { passive: true });
   if ("ResizeObserver" in window) new ResizeObserver(function () { measure(); wake(); }).observe($("main"));
