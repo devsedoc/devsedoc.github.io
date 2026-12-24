@@ -11,7 +11,9 @@
   "use strict";
   var MAT = root.MAT, FLOOR = 4, HALF = 3.3, BACK = -4.6;
 
-  root.makeBuilding = function () {
+  root.makeBuilding = function () { var job = root.buildingSteps(), r; do r = job.next(); while (!r.done); return r.value; };
+  /* The same, a floor at a time: each yield lets the browser breathe */
+  root.buildingSteps = function* () {
     var k = new root.Kit(), lamps = [], look = {}, panels = [];
     var seed = 11; function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
     function pick(a) { return a[Math.floor(rnd() * a.length)]; }
@@ -144,6 +146,7 @@
     k.box(-3.6, -0.38, -4.9, 3.6, 0, 0.24, OXIDE, { bevel: 0.03, face: { "-y": "#f4efe2", "+y": "#c9b99a" }, density: 13 });
     k.pop();
 
+    yield;
     /* ---- LEARNLOOP, fourth floor: a classroom ---------------------- */
     k.push().move(0, 16, 0);
     k.box(-3.02, 1.02, BACK, 0.92, 3.18, BACK + 0.07, "#8a5a32"); // chalkboard
@@ -172,6 +175,7 @@
     pendant(-1.1, 3.6, -1.9, 0.62, "#2f7d62", 4, 15); pendant(1.7, 3.6, -1.6, 0.62, "#2f7d62", 4, 11);
     k.pop();
 
+    yield;
     /* ---- MODELTHRIFT, fifth floor: an accounts office --------------- */
     k.push().move(0, 20, 0);
     var REDS = ["#b8322a", "#a52a26", "#c73f30", "#b8322a", "#8e2422"];
@@ -200,6 +204,7 @@
     pendant(-1.45, 3.6, -1.7, 0.7, "#c8432f", 5, 14); pendant(1.6, 3.6, -1.7, 0.6, "#c8432f", 5, 12);
     k.pop();
 
+    yield;
     /* ---- SKYCAST, third floor: a weather room ----------------------- */
     k.push().move(0, 12, 0);
     k.at(-0.9, 0, -2.0, function () { rug(1.75, 1.05, "#f1e6c8", "#e0563c"); });
@@ -220,6 +225,7 @@
     }
     k.pop();
 
+    yield;
     /* ---- DEVDETECTIVE, second floor: a detective's office ----------- */
     k.push().move(0, 8, 0);
     k.box(-HALF, 0.14, BACK, HALF, 1.0, BACK + 0.05, "#5b341f", { skip: "-y-z" }); k.box(-HALF, 1.0, BACK, HALF, 1.07, BACK + 0.09, "#6d4227", { skip: "-z" });
@@ -242,6 +248,7 @@
     pendant(-1.2, 3.6, -1.9, 0.4, "#c9a24a", 2, 21); pendant(1.5, 3.6, -1.5, 0.4, "#c9a24a", 2, 13);
     k.pop();
 
+    yield;
     /* ---- MUSIC BLOCKS, first floor: a music room -------------------- */
     k.push().move(0, 4, 0);
     // the big piano's stand; the keys move, so they live below
@@ -263,6 +270,7 @@
     pendant(-1.6, 3.6, -1.5, 0.3, "#f2c84b", 1, 16); pendant(1.3, 3.6, -1.5, 0.3, "#4fa3c7", 1, 16);
     k.pop();
 
+    yield;
     /* ---- GROUND FLOOR: a row of six little shops --------------------- */
     var goods = [["#4fa3c7", "#a06cc4", "#f2c84b"], ["#4fa3c7", "#7fc4d9", "#ffffff"], ["#e0563c", "#e79a3a", "#f1e6c8"], ["#57b37e", "#2f7d62", "#d9e6a8"], ["#2f6d8a", "#c8432f", "#f1e6c8"], ["#e79a3a", "#8a5a32", "#d8dcd8"]];
     for (var s = 0; s < 6; s++) {
@@ -281,6 +289,7 @@
     }
     wallX(-3.5, -HALF, 0, 3.62, BACK, 0, MINT, side[0]); wallX(HALF, 3.5, 0, 3.62, BACK, 0, side[0], MINT); k.box(-3.5, 0, -4.8, 3.5, 3.62, -4.6, MINT, { bevel: 0, density: 5 });
 
+    yield;
     /* ---- THE STREET -------------------------------------------------- */
     k.box(-12, -0.4, 0.14, 14, -0.06, 2.9, "#c9c0ad", { density: 6, bevel: 0.02, mat: MAT.matte }); k.box(-12, -0.4, -9, -3.5, -0.06, 0.14, "#8fa06f", { density: 3, bevel: 0 }); k.box(3.5, -0.4, -9, 14, -0.06, 0.14, "#8fa06f", { density: 3, bevel: 0 });
     for (i = 0; i < 26; i++) k.box(-12 + i, -0.4, 2.9, -11 + i, -0.02, 3.12, i % 2 ? "#23272a" : "#f1c232", { density: 7, bevel: 0.02 });
@@ -299,6 +308,7 @@
     // coconut palm, taller than the third floor
     k.push().move(6.2, -0.1, -7.2); k.rod([[0, 0, 0], [0.25, 4, 0], [0.75, 8, 0.1], [1.5, 12.2, 0.2]], function (t) { return 0.21 - t * 0.09; }, "#8b7658", { seg: 9, density: 4 }); k.at(1.5, 12.2, 0.2, function () { leaves(15, 3.4, 0.34, 1.5, "#4b8a45", "#3b7440"); for (var i = 0; i < 5; i++) k.ball(Math.cos(i * 1.25) * 0.24, -0.22, Math.sin(i * 1.25) * 0.24, 0.17, "#7c9a45", { rings: 6, seg: 9 }); }); k.pop();
 
+    yield;
     /* ---- THE TERRACE ------------------------------------------------- */
     k.push().move(0, 24, 0);
     k.box(-3.6, 0, 0.06, 3.6, 0.2, 0.24, MINT, { skip: "-y" }); k.box(-3.68, 0.2, 0.0, 3.68, 0.27, 0.3, CREAM); k.box(-3.6, 0, -4.9, 3.6, 0.95, -4.72, MINT, { skip: "-y" }); k.box(-3.68, 0.95, -4.98, 3.68, 1.03, -4.66, CREAM); k.box(-3.6, 0, -4.72, -3.42, 0.95, 0.06, MINT, { skip: "-y" }); k.box(3.42, 0, -4.72, 3.6, 0.95, 0.06, MINT, { skip: "-y" }); k.box(-3.68, 0.95, -4.66, -3.36, 1.03, 0.0, CREAM); k.box(3.36, 0.95, -4.66, 3.68, 1.03, 0.0, CREAM);
@@ -348,13 +358,14 @@
     k.rod([[-3.4, 0.9, -0.1], [-3.4, 2.5, -0.1]], 0.03, "#5b6f6c"); k.rod([[3.4, 0.9, -0.1], [3.4, 2.5, -0.1]], 0.03, "#5b6f6c"); (function () { var p = []; for (var i = 0; i <= 16; i++) { var t = i / 16; p.push([-3.4 + 6.8 * t, 2.45 - Math.sin(t * Math.PI) * 0.5, -0.1]); } k.rod(p, 0.008, "#2a2a28", { seg: 4, density: 3 }); for (i = 1; i < 16; i += 2) { k.ball(p[i][0], p[i][1] - 0.07, p[i][2], 0.055, "#ffe2a6", { mat: MAT.bulb, rings: 6, seg: 9, density: 4 }); lamps.push({ p: k.p([p[i][0], p[i][1] - 0.07, p[i][2]]), r: 0.06, power: 1.7, room: 6 }); } })();
     k.pop();
 
+    yield;
     /* ---- THE LIFT's open shaft, on the left --------------------------- */
     var LX0 = -4.95, LX1 = -3.62, LZ0 = -1.55, LZ1 = -0.2;
     [[LX0, LZ0], [LX1, LZ0], [LX1, LZ1], [LX0, LZ1]].forEach(function (p) { k.box(p[0] - 0.045, -0.06, p[1] - 0.045, p[0] + 0.045, 27, p[1] + 0.045, "#c8432f", { density: 5, bevel: 0.01 }); });
     for (i = 0; i <= 27; i += 1) { if (i % 2 && i !== 27) continue; k.box(LX0, i - 0.03, LZ0 - 0.03, LX1, i + 0.03, LZ0 + 0.03, "#c8432f", { density: 5, bevel: 0 }); k.box(LX0 - 0.03, i - 0.03, LZ0, LX0 + 0.03, i + 0.03, LZ1, "#c8432f", { density: 5, bevel: 0 }); if (i % 4 === 0 && i) k.box(LX0, i - 0.36, LZ1 - 0.03, LX1, i - 0.28, LZ1 + 0.03, "#c8432f", { density: 5, bevel: 0 }); }
     k.box(LX0 - 0.1, 27, LZ0 - 0.1, LX1 + 0.1, 27.5, LZ1 + 0.1, "#c4e2d3"); k.box(LX0 - 0.2, 27.5, LZ0 - 0.2, LX1 + 0.2, 27.6, LZ1 + 0.2, OXIDE);
 
-    return { still: k, moving: movingParts(), lamps: lamps, look: look, panels: panels, lift: [(LX0 + LX1) / 2, (LZ0 + LZ1) / 2] };
+    yield; return { still: k, moving: movingParts(), lamps: lamps, look: look, panels: panels, lift: [(LX0 + LX1) / 2, (LZ0 + LZ1) / 2] };
   };
 
   /* Everything that moves is modelled round its own origin, once each */

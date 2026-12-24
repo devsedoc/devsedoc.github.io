@@ -16,16 +16,30 @@
 
   var stopsOnPage = all("[data-stop]"), liftButtons = all(".lift a");
   /* The header and the lift only need to know which section is on screen */
+  var links = all('.top__nav a[href^="#"]');
   function sections(i) {
-    var el = stopsOnPage[i], home = el.id ? el : el.closest("article");
+    var el = stopsOnPage[i], home = el.id ? el : el.closest("article"), group = el.closest("article") ? "#work" : "#" + home.id;
+    links.forEach(function (a) { if (live && a.hash === group) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); });
     document.body.classList.toggle("is-inside", i > 0);
     liftButtons.forEach(function (a) { if (home && a.hash === "#" + home.id) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); });
   }
 
-  function goFlat() { root.classList.add("flat"); root.classList.remove("dark"); } // no 3D: a picture of the building instead
-  var engine = null; try { engine = window.WebGL2RenderingContext && Engine.start(canvas); } catch (e) { console.warn("3D scene:", e); }
-  if (!engine) { goFlat(); addEventListener("scroll", function () { sections(scrollY > innerHeight * 0.6 ? 1 : 0); }, { passive: true }); return; }
+  /* The two header menus: one opens at a time, Escape or a click elsewhere closes it */
+  var menus = all("[aria-controls][data-menu]");
+  function menu(open) { menus.forEach(function (b) { var on = b === open; b.setAttribute("aria-expanded", on); document.getElementById(b.getAttribute("aria-controls")).classList.toggle("is-open", on); }); }
+  menus.forEach(function (b) { b.addEventListener("click", function () { menu(b.getAttribute("aria-expanded") === "true" ? null : b); }); });
+  document.addEventListener("keydown", function (e) { if (e.key !== "Escape") return; var open = menus.filter(function (b) { return b.getAttribute("aria-expanded") === "true"; })[0]; if (open) { menu(null); open.focus(); } });
+  document.addEventListener("click", function (e) { if (!e.target.closest("[data-menu], .scene__panel") || e.target.closest(".top__nav a")) menu(null); });
 
+  /* The words come first. The building starts once they are on screen */
+  var live = false;
+  function goFlat() { live = false; root.classList.add("flat"); root.classList.remove("dark", "live"); } // no 3D: a picture of the building instead
+  function plain() { if (!live) sections(scrollY > innerHeight * 0.6 ? 1 : 0); }
+  addEventListener("scroll", plain, { passive: true }); plain(); Rooms.start();
+  if (!window.WebGL2RenderingContext) return goFlat();
+  requestAnimationFrame(function () { setTimeout(function () { Engine.start(canvas, function (engine) { if (engine) run(engine); else goFlat(); }); }, 0); });
+
+  function run(engine) {
   /* 1. STOPS --------------------------------------------------------
      at: what to look at. wide, high: how much of it must fit.
      turn, tilt: the camera's angle in degrees. lift: the lift's height. */
@@ -33,14 +47,14 @@
   function put(a, b) { for (var k in b) a[k] = b[k]; return a; }
   var STOPS = {
     hero: { at: [-0.3, 17.9, -2], wide: 12.2, high: 22.4, turn: -24, tilt: 4, lift: 24 },
-    roof: { at: [-0.75, 25.4, -2.2], wide: 9.5, high: 5, turn: 11, tilt: 9.5, lift: 24 },
+    roof: { at: [-0.95, 25.4, -2.2], wide: 10, high: 5, turn: 11, tilt: 9.5, lift: 24 },
     thrift: { at: [-0.75, 21.8, -2], wide: 9.3, high: 4.5, turn: 12, tilt: 6, lift: 20 }, thriftClose: put(screen(5, -12), { lift: 20 }),
     learn: { at: [-0.75, 17.8, -2], wide: 8.7, high: 4.5, turn: -14, tilt: 6, lift: 16 }, learnClose: put(screen(4, -9), { lift: 16 }),
     sky: { at: [-0.75, 13.8, -2], wide: 8.7, high: 4.5, turn: -13, tilt: 4, lift: 12 }, skyClose: put(screen(3, -9), { lift: 12 }),
     detective: { at: [-0.75, 9.8, -2], wide: 9.3, high: 4.5, turn: 12, tilt: 6, lift: 8 }, detectiveClose: put(screen(2, -12), { lift: 8 }),
-    music: { at: [-0.7, 5.6, -1.9], wide: 8.5, high: 4.4, turn: -9, tilt: 14, lift: 4 },
+    music: { at: [-0.95, 5.6, -1.9], wide: 9.3, high: 4.4, turn: -9, tilt: 14, lift: 4 },
     shops: { at: [-0.55, 2.0, -0.4], wide: 8.8, high: 4.6, turn: 13, tilt: 4, lift: 0 },
-    street: { at: [0.6, 6.6, -0.5], wide: 14, high: 14.5, turn: 20, tilt: 3, lift: 0 }
+    street: { at: [0.1, 6.6, -0.5], wide: 15, high: 14.5, turn: 20, tilt: 3, lift: 0 }
   };
   var FOV = 26 * Math.PI / 180, path = stopsOnPage.map(function (el) { return STOPS[el.dataset.stop]; });
   var W = 0, H = 0, small = false, tops = [], headHigh = 64, wordsEnd = 0.5, textEnd = 400;
@@ -58,7 +72,7 @@
       var unit = Math.min((x1 - x0) / s.wide, (y1 - y0) / s.high); // pixels per metre at the target
       s.dist = hh / (2 * Math.tan(FOV / 2) * unit); s.sx = (x0 + x1) / ww - 1; s.sy = 1 - (y0 + y1) / hh; if (small && i === 0) s.sy = 1 - 2 * (y0 + s.high * unit * 0.5) / hh;
     });
-    tops = stopsOnPage.map(function (el, i) { var r = el.getBoundingClientRect(), t = r.top + scrollY; return i === 0 ? 0 : small ? t : t + r.height / 2 - view / 2; });
+    tops = stopsOnPage.map(function (el, i) { var r = el.getBoundingClientRect(), t = r.top + scrollY; if (i === 0 || small) return i ? t : 0; var words = el.querySelector("h2, h3").getBoundingClientRect().top + scrollY; return Math.min(t + r.height / 2 - view / 2, words - headHigh - 20); }); // text taller than the window starts at its heading
     tops[tops.length - 1] = max; for (var i = tops.length - 2; i > 0; i--) tops[i] = Math.min(tops[i], tops[i + 1] - 1);
     var h1 = document.createRange(); h1.selectNodeContents($(".stop--hero .say")); wordsEnd = 0; [].forEach.call(h1.getClientRects(), function (b) { if (b.width < ww * 0.9) wordsEnd = Math.max(wordsEnd, b.right / ww); });
   }
@@ -76,7 +90,7 @@
   var mouse = { x: 0, y: 0, px: -1, py: -1, on: false };
 
   /* 3. THE CLOCK AND THE WEATHER ------------------------------------- */
-  var slider = $("#hour"), time = $(".clock__time"), reset = $(".clock__live"), rainButton = $(".clock__rain"), greeting = $("[data-greeting]"), outside = $("[data-weather]");
+  var slider = $("#hour"), time = $(".clock__time"), reset = $(".clock__live"), rainButton = $(".clock__rain"), pauseButton = $(".scene__pause"), outside = $("[data-weather]");
   var real = { cover: 0.35, rain: 0, text: "" }, held = null, city = null, forced = null, turns = 0; // held: the slider. forced: the rain button
   var minutes = Light.now(), sky = { cover: real.cover, rain: 0 }, shownDark = null, strip = null, toldAt = 0, shownTime = "", sunTimes = null;
   /* Going down the building, the day goes by, and it's evening by the time you reach the street */
@@ -88,8 +102,11 @@
   slider.addEventListener("input", function () { held = +slider.value; if (city) { Rooms.leaveCity(); city = null; } nearest(); wake(); });
   rainButton.addEventListener("click", function () { var on = rainButton.getAttribute("aria-pressed") !== "true"; rainButton.setAttribute("aria-pressed", on); forced = on ? 1 : 0; wake(); });
   reset.addEventListener("click", function () { held = null; forced = null; if (city) Rooms.leaveCity(); rainButton.setAttribute("aria-pressed", "false"); setCity(null); slider.focus(); });
-  function hello(m) { var h = m / 60; return h >= 4 && h < 12 ? "Good morning" : h >= 12 && h < 17 ? "Good afternoon" : "Good evening"; }
-  function tellTime() { var m = Light.now(); greeting.textContent = hello(m); outside.textContent = "It's " + Rooms.clock(m) + (real.text ? ", " + real.text : "") + (held == null && forced == null && !city ? ". This is the sky outside" : " there now"); }
+  function tellTime() { outside.textContent = "Live conditions in Bengaluru: " + Rooms.clock(Light.now()) + (real.text ? ", " + real.text : ""); }
+  /* Clouds, fans and the dog's tail can be stopped, and the choice is remembered */
+  var paused = false; try { paused = localStorage.getItem("paused") === "1"; } catch (e) { /* private window */ }
+  pauseButton.setAttribute("aria-pressed", paused);
+  pauseButton.addEventListener("click", function () { paused = !paused; pauseButton.setAttribute("aria-pressed", paused); try { localStorage.setItem("paused", paused ? "1" : "0"); } catch (e) { /* private window */ } wake(); });
   tellTime(); setInterval(tellTime, 30000);
   if (window.fetch) Rooms.weather(12.97, 77.59, "Asia/Kolkata").then(function (w) { real = w; sunTimes = { sunrise: w.sunrise, sunset: w.sunset }; if (!city) Light.setSun(w.sunrise, w.sunset); tellTime(); wake(); }, function () { /* the clock still sets the sky */ });
 
@@ -106,18 +123,6 @@
   var FANS = [[0.1, 5, -2.2], [0.3, 4, -2.3], [-0.4, 3, -3.4], [0.2, 2, -2.4], [-0.2, 1, -2.0]];
 
   var reach = 99, mid = 0; function seen(y) { return Math.abs(y - mid) < reach; } // skip whatever is on floors out of view
-  /* Bowl, then hit. The ball's place depends only on the time, so a slow computer plays the same game */
-  function cricket(t, now) {
-    var C = Rooms.toy.cricket, a = C.bowled ? (now - C.bowled) / 1000 : -1, h = C.swung ? (now - C.swung) / 1000 : -1, Z = -0.95, X = 2.12, lean = 0, x, y, z = Z, out;
-    if (a >= 0 && a < 4) busy = now;
-    if (a >= C.arrive && !C.done && !C.runs) { Rooms.miss(); }
-    if (C.runs && h >= 0) { out = Math.min(h, 3); // off the bat: a six clears the parapet, the rest run along the roof
-      if (C.runs === 6) { x = X - 0.15 - out * 4.6; y = 0.45 + out * 7.4 - out * out * 4.9; z = Z + out * 3.4; } else { x = Math.max(-3.2, X - 0.15 - (C.runs === 4 ? 5.4 : 1.5) * out * (1 - out * 0.16)); y = 0.05 + Math.abs(Math.sin(out * 7)) * 0.22 * Math.exp(-out * 3); z = Z + 0.18 * Math.min(1, out); } }
-    else if (a >= 0) { var u = Math.min(a, C.arrive + 0.05) / C.arrive, b = 0.66; x = -3.1 + (2.62 + 3.1) * u; y = u < b ? 0.06 + 1.25 * (1 - u * u / (b * b)) : 0.06 + 0.5 * Math.sin((u - b) / (1 - b) * 1.75); if (C.done) { lean = 1 - Math.exp(-(a - C.arrive) * 7); y = 0.05 + 0.4 * Math.exp(-(a - C.arrive) * 5); } }
-    if (a >= 0 && y > -14) t.push(["ball", mat(x, 24 + y, z, a * 4, a * 9, 0, 1.7), 1, 0.7, 6]);
-    var swing = 0.12; if (a >= 0 && !C.runs && h < 0 && !C.done) swing = 0.12 + 0.75 * ease(a / 0.7); if (h >= 0) swing = 0.87 - 2.75 * ease(h / 0.16) + 2.0 * ease((h - 0.5) / 0.7);
-    t.push(["bat", mat(X, 25.12, Z, 0, 0, -swing + 0.12, 1.25), 0.95, 0.6, 6]); t.push(["stumps", mat(2.66, 24, Z, 0.75, 0, -lean * 0.55, 1.2), 0.95, 0.6, 6]);
-  }
   function parts(now, s, light, m) {
     var t = [], i, y, L = Rooms.toy, floor = Math.floor(s + 0.5);
     // the lift, and the dog who rides it with you
@@ -125,7 +130,7 @@
     var cy = y + 0.06 + hop.y, cz = LIFT[1] + 0.05, big = 1.7, hx = lookX.x * 0.55, hy = -lookY.x * 0.3, squash = 1 + hop.v * 0.02, wag = Math.sin(clock * 7) * (hop.y > 0 ? 0.5 : 0.22) * (0.6 + 0.4 * Math.sin(clock * 0.7));
     t.push(["dog", mat(LIFT[0], cy, cz, 0.12, 0, 0, big, big * squash, big), 0.8, 0.8, 7]); t.push(["head", mat(LIFT[0] + 0.01, cy + 0.53 * big * squash, cz + 0.045 * big, 0.12 + hx, hy, Math.sin(clock * 0.5) * 0.09, big), 0.85, 0.85, 7]);
     t.push(["tail", mat(LIFT[0] + 0.1 * big, cy + 0.06, cz - 0.1 * big, wag, 0, wag * 0.4, big), 0.7, 0.7, 7]);
-    if (seen(25)) cricket(t, now);
+    if (seen(25)) { t.push(["bat", mat(2.12, 25.12, -0.95, 0, 0, 0, 1.25), 0.95, 0.6, 6]); t.push(["stumps", mat(2.66, 24, -0.95, 0.75, 0, 0, 1.2), 0.95, 0.6, 6]); t.push(["ball", mat(1.7, 24.06, -0.8, 0.6, 0.3, 0, 1.7), 0.95, 0.6, 6]); }
     // washing in the breeze
     if (seen(26)) [-2.72, -2.2, -1.68].forEach(function (x, i) { var u = (x + 3.1) / 1.8; t.push(["cloth" + i, mat(x, 24 + 2.05 - Math.sin(u * Math.PI) * 0.08, -3.2, 0, 0.1 + Math.sin(clock * 1.1 + i * 0.9) * 0.09, Math.sin(clock * 0.9 + i) * 0.02), 0.95, 0.22, 6]); });
     FANS.forEach(function (f) { if (seen(f[1] * 4 + 3)) t.push(["fan", mat(f[0], f[1] * 4 + 3.18, f[2], clock * 2.6 + f[1]), 0.36, 0.6, f[1]]); });
@@ -135,7 +140,7 @@
     // bills: the newest rises out of the printer, older ones drift down to the counter's edge
     L.bills.forEach(function (b, i) {
       var age = (now - b.born) / 1000, rise = ease(age / 0.9), gone = i ? ease(((now - L.bills[0].born) / 1000) / 0.8) : 0, name = "bill" + b.slot;
-      if (still.matches) rise = 1, gone = i ? 1 : 0; b.away = b.away || 0; b.away = Math.max(b.away, (i - 1) + gone); if (!i) b.away = 0; var k = b.away; if (age < 1.2 || gone < 1) busy = now;
+      if (still.matches) rise = 1, gone = i ? 1 : 0; b.away = b.away || 0; b.away = Math.max(b.away, (i - 1) + gone); if (!i) b.away = 0; var k = b.away; if (age < 1.2 || (i && gone < 1)) busy = now;
       if (!seen(P0[1])) return;
       if (k <= 0) t.push(["paper", mat(P0[0], P0[1] - 1.3 * (1 - rise), P0[2], PT), 0.62, 0.95, 5, name, P0[1]]);
       else { var kk = Math.min(2, k), side = kk * 0.86; t.push(["paper", mat(P0[0] - Math.cos(PT) * side, P0[1] + Math.sin(Math.min(1, k) * Math.PI) * 0.2, P0[2] + Math.sin(PT) * side + kk * 0.03, PT, 0, kk * 0.035 + b.tilt * 0.006, 1), 0.6, 0.9, 5, name, P0[1]]); }
@@ -172,7 +177,7 @@
     if (light.dark !== shownDark) { shownDark = light.dark; root.classList.toggle("dark", light.dark); }
     var flow = still.matches || !strip ? 1 : 1 - Math.exp(-dt * 9); strip = strip ? strip.map(function (v, i) { return v + (light.veil[i] - v) * flow; }) : light.veil.slice(); if (Math.abs(strip[0] - light.veil[0]) > 0.004) busy = now;
     var label = Rooms.clock(minutes); if (label !== shownTime && (now - toldAt > 80 || still.matches)) { toldAt = now; shownTime = label; time.textContent = label; if (document.activeElement !== slider || held == null) slider.value = ((Math.round(minutes) % 1440) + 1440) % 1440; slider.setAttribute("aria-valuetext", label); }
-    var off = held == null && forced == null && !city; if (reset.hidden !== off) { reset.hidden = off; tellTime(); }
+    var off = held == null && forced == null && !city; if (reset.hidden !== off) { reset.hidden = off; }
 
     // on arrival the camera swings in from the side
     var wide = still.matches ? 0 : opening.to(0, dt); if (wide > 0.002) { busy = now; c.turn -= 34 * wide; c.dist *= 1 + 0.35 * wide; c.tilt += 7 * wide; }
@@ -199,8 +204,8 @@
     if (!still.matches) requestAnimationFrame(tick); if (!ready || document.hidden) { last = now; return; }
     var gap = now - last, dt = Math.min(0.05, Math.max(0.001, gap / 1000)); 
     // nothing moving but the clouds, the fans and the dog's tail: every other frame will do
-    odd = !odd; if (!still.matches && now - busy > 2500 && odd) return;
-    last = now; clock += still.matches ? 0 : Math.min(dt, 0.05); render(now, dt);
+    odd = !odd; if (!still.matches && now - busy > 2500 && (odd || paused)) return;
+    last = now; clock += still.matches || paused ? 0 : Math.min(dt, 0.05); render(now, dt);
     if (now - busy < 2500 && gap < 200 && ++warm > 40) { if (gap > typical * 1.55) { slow++; } else fine++; if (slow + fine >= 90) { if (slow > 22 && sharp > 0.55) { sharp *= 0.84; size(); warm = 0; } slow = fine = 0; } }
   }
   addEventListener("resize", function () { resize(false); wake(); }); addEventListener("scroll", wake, { passive: true });
@@ -234,14 +239,19 @@
   }); });
 
   /* ---- start: the light first, then the pictures as they arrive ------- */
-  Rooms.start(engine);
-  function load(src) { return new Promise(function (ok, no) { var i = new Image(); i.onload = function () { (i.decode ? i.decode() : Promise.resolve()).then(function () { ok(i); }, function () { ok(i); }); }; i.onerror = no; i.src = src; }); }
+  /* Unpacked away from the main thread where the browser can, so nothing stutters */
+  function tag(src) { return new Promise(function (ok, no) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = no; i.src = src; }); }
+  function load(src) {
+    if (!window.createImageBitmap || !window.fetch) return tag(src);
+    return fetch(src).then(function (r) { if (!r.ok) throw new Error(src); return r.blob(); }).then(function (b) { return createImageBitmap(b, { colorSpaceConversion: "none", premultiplyAlpha: "none" }); }).catch(function () { return tag(src); });
+  }
   resize(true); at.x = place(scrollY); if (at.x > 0.2) opening.x = 0; liftY = mixStops(at.x).lift; minutes = wanted();
-  load("img/light.webp").then(function (img) {
-    engine.setLight(img); ready = true; last = performance.now(); busy = last; requestAnimationFrame(tick); requestAnimationFrame(function () { canvas.classList.add("is-ready"); });
+  Promise.all([load("img/light.webp"), Rooms.paint(engine)]).then(function (got) {
+    engine.setLight(got[0]); ready = live = true; root.classList.add("live"); shownStop = -1; last = performance.now(); busy = last; requestAnimationFrame(tick); requestAnimationFrame(function () { canvas.classList.add("is-ready"); });
     // one picture at a time, so uploading them never holds up a frame
-    return ["learnloop-home", "learnloop-signup", "modelthrift-report", "modelthrift-phone", "skycast", "skycast-phone", "devdetective"].reduce(function (p, n) { return p.then(function () { return load("img/" + n + ".webp").then(function (i) { engine.picture(n, i); wake(); }, function () {}); }); }, Promise.resolve());
+    return ["learnloop-home", "learnloop-signup", "modelthrift-report", "modelthrift-phone", "skycast", "skycast-phone", "devdetective"].reduce(function (p, n) { return p.then(function () { return load("img/" + n + ".webp").then(function (i) { engine.picture(n, i); if (i.close) i.close(); wake(); }, function () {}); }); }, Promise.resolve());
   }, function () { goFlat(); });
 
   window.Tour = { at: at, tops: function () { return tops; }, hold: function (m, rain) { held = m; if (rain != null) forced = rain; nearest(); minutes = m; }, sharp: function () { return sharp; } }; // handy when testing
+  }
 })();

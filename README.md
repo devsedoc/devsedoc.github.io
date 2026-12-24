@@ -9,6 +9,8 @@ A 3D apartment building in Bengaluru where every room is a project, under the ci
 Built with plain HTML, CSS and JavaScript, and hosted on GitHub Pages. There is no build step: open `index.html` or serve the folder.
 Fonts are in `fonts/` and are open source (SIL Open Font License).
 
+The text appears first and the 3D scene is built afterwards in short steps. **Scene** in the header sets the time of day, the rain, and pauses all movement. Without WebGL 2 or JavaScript the page shows a still picture, and it prints as a plain document.
+
 ## How it works
 
 | File | What it does |
@@ -18,8 +20,8 @@ Fonts are in `fonts/` and are open source (SIL Open Font License).
 | `building.js` | The building, the rooms and the furniture |
 | `light.js` | Time and weather in, colours out |
 | `engine.js` | Draws it with WebGL2, no library |
-| `rooms.js` | The things you can play with, and the weather |
-| `tour.js` | Moves the camera as you scroll |
+| `rooms.js` | The demonstration in each room, and the weather |
+| `tour.js` | Header menus, scene settings, and the camera that follows the scroll |
 | `chat.js` | The chat window. Hidden until `ENDPOINT` is set |
 | `tools/bake.js` | Works out the light in the rooms and saves `img/light.webp` |
 

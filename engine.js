@@ -3,7 +3,8 @@
    No library. The soft light comes from img/light.webp, so each frame
    only looks light up instead of working it out, and stays quick.
 
-   Engine.start(canvas) returns null when WebGL 2 is missing.
+   Engine.start(canvas, done) builds the scene in short steps, so the page
+   can still scroll meanwhile. done(null) means WebGL 2 is missing.
    ================================================================= */
 var Engine = (function () {
   "use strict";
@@ -91,7 +92,14 @@ var Engine = (function () {
     "  o = vec4(calm(c), 1.0); }";
   var RAIN_F = HEAD + "in vec2 uv; out vec4 o; uniform float aspect, time, rain, night;" + NOISE + "void main(){ vec2 p = vec2(uv.x * aspect, uv.y); float w = 0.0; for (int i = 0; i < 3; i++) { float k = float(i); vec2 g = vec2(p.x + p.y * 0.09, p.y) * vec2(64.0 + k * 34.0, 2.6 + k * 0.9); g.y += time * (7.5 - k * 1.4); float col = hash(vec2(floor(g.x), k)); g.y += col * 9.0; float s = hash(floor(g) + k * 13.0); w += step(0.8, s) * smoothstep(0.5, 0.3, abs(fract(g.x) - 0.5) * 3.2) * smoothstep(0.0, 0.9, fract(g.y)) * (0.3 - k * 0.07); } o = vec4(mix(vec3(0.92, 0.96, 1.0), vec3(0.62, 0.72, 0.9), night), w * rain); }";
 
-  function start(canvas) {
+  function start(canvas, done) { // each yield below hands the browser a turn
+    var job = steps(canvas);
+    (function next() {
+      var r; try { r = job.next(); } catch (e) { console.warn("3D scene:", e); return done(null); }
+      if (r.done) done(r.value); else setTimeout(next, r.value || 0);
+    })();
+  }
+  function* steps(canvas) {
     var gl = canvas.getContext("webgl2", { antialias: true, alpha: false, powerPreference: "high-performance", preserveDrawingBuffer: false });
     if (!gl) return null;
     var failed = null;
@@ -101,11 +109,13 @@ var Engine = (function () {
     }
     // Ask for all of them first and check after, so the driver can compile them side by side
     var solid = program(SOLID_V, SOLID_F), depth = program(DEPTH_V, DEPTH_F), city = program(CITY_V, CITY_F), sky = program(FULL_V, SKY_F), stars = program(FULL_V, STARS_F), rainy = program(FULL_V, RAIN_F);
-    [solid, depth, city, sky, stars, rainy].forEach(function (s) { if (!gl.getProgramParameter(s.p, gl.LINK_STATUS)) failed = gl.getProgramInfoLog(s.p) + gl.getShaderInfoLog(s.p["log" + gl.FRAGMENT_SHADER]) + gl.getShaderInfoLog(s.p["log" + gl.VERTEX_SHADER]); });
+    var side = gl.getExtension("KHR_parallel_shader_compile"), all = [solid, depth, city, sky, stars, rainy];
+    for (var wait = 0; side && wait < 150 && all.some(function (s) { return gl.getProgramParameter(s.p, side.COMPLETION_STATUS_KHR) === false; }); wait++) yield 25;
+    all.forEach(function (s) { if (!gl.getProgramParameter(s.p, gl.LINK_STATUS)) failed = gl.getProgramInfoLog(s.p) + gl.getShaderInfoLog(s.p["log" + gl.FRAGMENT_SHADER]) + gl.getShaderInfoLog(s.p["log" + gl.VERTEX_SHADER]); });
     if (failed) { console.warn("3D scene:", failed); return null; }
 
     /* ---- geometry -------------------------------------------------- */
-    var built = makeBuilding(), high = built.still.pack(2048), empty = gl.createVertexArray();
+    yield; var built = yield* buildingSteps(); yield; var high = built.still.pack(2048), empty = gl.createVertexArray();
     function upload(kit, extra) {
       var n = kit.pos.length / 3, buf = new ArrayBuffer(n * 24), f = new Float32Array(buf), i8 = new Int8Array(buf), u8 = new Uint8Array(buf), u16 = new Uint16Array(buf), C = kit.charts;
       for (var i = 0; i < n; i++) {
@@ -122,9 +132,10 @@ var Engine = (function () {
       gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 4, gl.UNSIGNED_BYTE, true, 24, 16); gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3, 2, gl.UNSIGNED_SHORT, true, 24, 20);
       gl.bindVertexArray(null); return { vao: vao, count: kit.idx.length };
     }
-    var still = upload(built.still, built.panels), moving = upload(built.moving.kit, []), parts = built.moving.parts;
+    yield; var still = upload(built.still, built.panels); yield; var moving = upload(built.moving.kit, []), parts = built.moving.parts;
 
     /* The city behind: the same one on every visit */
+    yield;
     var seed = 5; function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; } function between(a, b) { return a + (b - a) * rnd(); }
     var PAINT = ["#e6d3b1", "#d9b9a0", "#c9d6cf", "#e8e1d0", "#b9c7d3", "#dcb48f", "#c98f78", "#d8cfa8", "#a9bfae", "#e3c4bb"], GREEN = ["#4c7d46", "#5b8a4a", "#3f6f45", "#6d9450", "#507a3c"];
     var boxes = [], balls = [];
@@ -157,6 +168,7 @@ var Engine = (function () {
     var blocks = many(bp, bn, boxes), trees = many(lp, ln, balls);
 
     /* ---- textures and targets --------------------------------------- */
+    yield;
     var aniso = gl.getExtension("EXT_texture_filter_anisotropic"), most = aniso ? Math.min(8, gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)) : 1;
     gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
     function texture(px, source, mips) {
@@ -180,6 +192,7 @@ var Engine = (function () {
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
 
     /* ---- a frame ------------------------------------------------------ */
+    yield;
     var ONE = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]), lastDir = [9, 9, 9], sunView = ONE;
     function v3(s, n, c) { gl.uniform3f(s.at(n), c[0], c[1], c[2]); }
     function linear(c) { return [Math.pow(c[0], 2.2), Math.pow(c[1], 2.2), Math.pow(c[2], 2.2)]; }

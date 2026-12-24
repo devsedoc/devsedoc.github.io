@@ -2,14 +2,14 @@
    ROOMS: the pictures on the walls, and one working toy per room.
    In the project rooms, every toy is something that really happened.
 
-   Rooms.start(engine) paints the pictures and wires the buttons.
+   Rooms.start() wires the buttons. Rooms.paint(engine) paints the pictures.
    Rooms.things is read by tour.js each frame to place moving parts.
    ================================================================= */
 var Rooms = (function () {
   "use strict";
   var $ = function (s, el) { return (el || document).querySelector(s); }, all = function (s, el) { return [].slice.call((el || document).querySelectorAll(s)); };
   var engine = null, FONT = '"Anek Latin", "Segoe UI", sans-serif';
-  var toy = { bills: [], keys: [], labelled: false, cricket: { arrive: 1.6, bowled: 0, swung: 0, runs: 0, done: false, total: 0, balls: 0 }, wake: function () {} }; // what tour.js needs to know
+  var toy = { bills: [], keys: [], labelled: false, wake: function () {} }; // what tour.js needs to know
 
   function sheet(w, h) { var c = document.createElement("canvas"); c.width = w; c.height = h; var g = c.getContext("2d"); g.textBaseline = "alphabetic"; return g; }
   function show(name, g) { if (engine) { engine.picture(name, g.canvas); toy.wake(); } }
@@ -23,7 +23,7 @@ var Rooms = (function () {
     var g = board = board || sheet(1200, 632), W = 1200, H = 632; dice = 3;
     g.fillStyle = "#2c5a49"; g.fillRect(0, 0, W, H);
     for (var i = 0; i < 60; i++) { g.fillStyle = "rgba(235,245,235," + (0.008 + rnd() * 0.02) + ")"; g.beginPath(); g.ellipse(rnd() * W, rnd() * H, 60 + rnd() * 190, 14 + rnd() * 36, rnd() - 0.5, 0, 7); g.fill(); }
-    g.font = "500 34px " + FONT; g.fillStyle = "rgba(242,200,75,0.95)"; g.fillText("What signup sends back", 56, 66); g.strokeStyle = "rgba(242,200,75,0.8)"; g.lineWidth = 3; g.beginPath(); g.moveTo(56, 82); g.lineTo(392, 80); g.stroke();
+    g.font = "500 34px " + FONT; g.fillStyle = "rgba(242,200,75,0.95)"; g.fillText("Response from signup", 56, 66); g.strokeStyle = "rgba(242,200,75,0.8)"; g.lineWidth = 3; g.beginPath(); g.moveTo(56, 82); g.lineTo(372, 80); g.stroke();
     g.font = "500 52px " + FONT;
     LINES.forEach(function (t, i) {
       var leak = i === 3 || i === 4, y = 146 + i * 70; if (leak && wipe >= 1) return;
@@ -33,7 +33,7 @@ var Rooms = (function () {
       g.restore();
     });
     if (wipe > 0) { g.fillStyle = "rgba(235,245,235,0.07)"; g.fillRect(90, 296, wipe * 720, 150); }
-    if (wipe >= 1) { g.font = "500 44px " + FONT; g.fillStyle = "rgba(190,240,190,0.95)"; g.fillText("the hash and the token stay on the server", 116, 390); }
+    if (wipe >= 1) { g.font = "500 44px " + FONT; g.fillStyle = "rgba(190,240,190,0.95)"; g.fillText("The hash and the token stay on the server", 116, 390); }
     // chalk is never quite solid
     g.globalCompositeOperation = "destination-over"; g.globalCompositeOperation = "source-over"; for (i = 0; i < 2600; i++) { g.fillStyle = "rgba(44,90,73," + rnd() * 0.5 + ")"; g.fillRect(rnd() * W, rnd() * H, 2, 2); }
     show("board", g);
@@ -41,8 +41,8 @@ var Rooms = (function () {
   function chalkboard(box) {
     var button = $("button", box);
     button.addEventListener("click", function () {
-      plugged = !plugged; button.textContent = plugged ? "Break it again" : "Plug the leak";
-      say(box, plugged ? "Now the User model deletes them whenever it turns into JSON, so they never leave the server. No route has to remember to." : "In the course project it grew from, signup sent the whole user back, password hash and all. It's on the chalkboard.");
+      plugged = !plugged; button.textContent = plugged ? "Show the original" : "Apply the fix";
+      say(box, plugged ? "The User model now removes both fields whenever it is converted to JSON, so they never leave the server." : "In the original course project, signup returned the full user record, including the password hash. The board shows that response.");
       if (!plugged || matchMedia("(prefers-reduced-motion: reduce)").matches) return drawBoard(plugged ? 1 : 0);
       var t0 = performance.now(), last = -1; (function step(now) { var t = Math.min(1, (now - t0) / 700); if (t - last > 0.07 || t === 1) { last = t; drawBoard(t); } if (t < 1 && plugged) requestAnimationFrame(step); })(t0);
     });
@@ -65,15 +65,15 @@ var Rooms = (function () {
       toy.bills = toy.bills.filter(function (b) { return b.slot !== slot; }); toy.bills.unshift({ slot: slot, born: performance.now(), tilt: ((printed * 37) % 11 - 5) * 1.4 }); toy.wake();
     }
     print.addEventListener("click", function () {
-      if (fix.getAttribute("aria-pressed") === "true") { good = good % 8 + 1; out("Same bill", "Same words, try " + good + " of 8", true); }
-      else { var n = printed % 3; out(TOTALS[n], "Same words, try " + (n + 1), false); say(box, "Same words. This time it says " + TOTALS[n] + " a month."); }
+      if (fix.getAttribute("aria-pressed") === "true") { good = good % 8 + 1; out("Same result", "Attempt " + good + " of 8", true); }
+      else { var n = printed % 3; out(TOTALS[n], "Attempt " + (n + 1), false); say(box, "The same description returned " + TOTALS[n] + " per month on this attempt."); }
     });
     fix.addEventListener("click", function () {
-      var on = fix.getAttribute("aria-pressed") !== "true"; fix.setAttribute("aria-pressed", on); fix.textContent = on ? "Fixed" : "Fix the bill"; printed = 0; good = 0;
-      say(box, on ? "I gave the prompt a typical size for each kind of work and moved the token sums into code. After that, the same text gave the same numbers 8 times out of 8." : "I described the same workload three times and got three different bills. Print them.");
+      var on = fix.getAttribute("aria-pressed") !== "true"; fix.setAttribute("aria-pressed", on); fix.textContent = on ? "Fix applied" : "Apply the fix"; printed = 0; good = 0;
+      say(box, on ? "I defined a typical size for each kind of work in the prompt and moved the token calculations into code. The same description then returned the same figures in 8 of 8 attempts." : "The same workload description, submitted three times, returned three different monthly costs. Print each result to compare them.");
       print.click();
     });
-    out(TOTALS[0], "Same words, try 1", false); toy.bills[0].born = -1e4;
+    out(TOTALS[0], "Attempt 1", false); toy.bills[0].born = -1e4;
   }
 
   /* ---- third floor: other cities' skies ------------------------------ */
@@ -81,17 +81,17 @@ var Rooms = (function () {
   function cities(box) {
     all("[data-city]", box).forEach(function (b) {
       b.addEventListener("click", function () {
-        if (b.getAttribute("aria-pressed") === "true") { Rooms.city(null); say(box, "Back to Bengaluru."); return mark(null); }
-        var at = b.dataset.city.split(","), name = b.textContent; mark(b); say(box, "Asking Open-Meteo about " + name + ".");
+        if (b.getAttribute("aria-pressed") === "true") { Rooms.city(null); say(box, "The scene shows Bengaluru again."); return mark(null); }
+        var at = b.dataset.city.split(","), name = b.textContent; mark(b); say(box, "Requesting the weather in " + name + ".");
         (skies[name] = skies[name] || weather(at[0], at[1], "auto")).then(function (w) {
           if (b.getAttribute("aria-pressed") !== "true") return; // they've moved on
           Rooms.city({ minutes: w.minutes(), cover: w.cover, rain: w.rain, sunrise: w.sunrise, sunset: w.sunset });
-          say(box, name + ", " + clock(w.minutes()) + ". It's " + w.text + " there right now.");
-        }, function () { delete skies[name]; mark(null); say(box, "Open-Meteo didn't answer. Try again in a moment."); });
+          say(box, name + ", " + clock(w.minutes()) + ": " + w.text + ".");
+        }, function () { delete skies[name]; if (b.getAttribute("aria-pressed") !== "true") return; mark(null); Rooms.city(null); say(box, "Open-Meteo did not respond. Please try again shortly."); });
       });
     });
     function mark(on) { all("[data-city]", box).forEach(function (b) { b.setAttribute("aria-pressed", String(b === on)); }); }
-    Rooms.leaveCity = function () { mark(null); say(box, "Pick a city and look out of the window. Its real weather and local time come here."); };
+    Rooms.leaveCity = function () { mark(null); say(box, "Select a city to show its current weather and local time in the scene."); };
   }
   function clock(m) { m = ((Math.round(m) % 1440) + 1440) % 1440; var h = Math.floor(m / 60), q = m % 60; return (h % 12 || 12) + ":" + (q < 10 ? "0" : "") + q + (h < 12 ? " am" : " pm"); }
   function words(c) { return c === 0 ? "clear" : c <= 2 ? "partly cloudy" : c === 3 ? "cloudy" : c <= 48 ? "misty" : c <= 57 ? "drizzling" : c <= 67 || (c >= 80 && c <= 82) ? "raining" : c <= 77 || c === 85 || c === 86 ? "snowing" : "stormy"; }
@@ -126,21 +126,21 @@ var Rooms = (function () {
     [hub].concat(pins).forEach(function (p) { g.fillStyle = "rgba(40,20,5,0.4)"; g.beginPath(); g.arc(p[0] + 3, p[1] + 5, 12, 0, 7); g.fill(); g.fillStyle = "#d8362a"; g.beginPath(); g.arc(p[0], p[1], 12, 0, 7); g.fill(); g.fillStyle = "rgba(255,255,255,0.6)"; g.beginPath(); g.arc(p[0] - 4, p[1] - 4, 3.5, 0, 7); g.fill(); });
     show("cork", g);
   }
-  var EMPTY = { name: "Who is it?", login: "username", since: "Case still open", facts: [["?", "repos"], ["?", "followers"], ["?", "following"]], note: "Type a name to pin someone up here" };
+  var EMPTY = { name: "GitHub profile", login: "username", since: "No profile selected", facts: [["0", "repos"], ["0", "followers"], ["0", "following"]], note: "Enter a username to show a profile" };
   function short(n) { return n >= 1e6 ? (n / 1e6).toFixed(1) + "M" : n >= 1e4 ? Math.round(n / 1e3) + "k" : n.toLocaleString("en-IN"); }
   function cork(form) {
     var input = $("input", form), ticket = 0;
     form.addEventListener("submit", function (e) {
       e.preventDefault(); var who = (input.value.trim() || "octocat").replace(/^@/, ""), mine = ++ticket;
-      if (!/^[a-z\d](?:[a-z\d-]{0,38})$/i.test(who)) return say(form, "That isn't a GitHub username. They use letters, numbers and dashes.");
-      say(form, "Looking for " + who + ".");
+      if (!/^[a-z\d](?:[a-z\d-]{0,38})$/i.test(who)) return say(form, "This is not a valid GitHub username. Use letters, numbers and hyphens.");
+      say(form, "Searching for " + who + ".");
       fetch("https://api.github.com/users/" + encodeURIComponent(who)).then(function (r) {
-        if (r.status === 404) throw new Error("Nobody on GitHub is called " + who + ". Check the spelling?"); if (r.status === 403 || r.status === 429) throw new Error("GitHub allows 60 lookups an hour, and they're used up. Try again later."); if (!r.ok) throw new Error("GitHub had a problem. Try again in a moment."); return r.json();
+        if (r.status === 404) throw new Error("No GitHub user is named " + who + ". Please check the spelling."); if (r.status === 403 || r.status === 429) throw new Error("The limit of 60 lookups an hour has been reached. Please try again later."); if (!r.ok) throw new Error("GitHub returned an error. Please try again shortly."); return r.json();
       }).then(function (u) {
-        if (mine !== ticket) return; var person = { name: u.name || u.login, login: u.login, since: "On GitHub since " + u.created_at.slice(0, 4), facts: [[short(u.public_repos), "repos"], [short(u.followers), "followers"], [short(u.following), "following"]], note: u.location ? "Last seen in " + u.location : "Whereabouts unknown" };
-        drawCork(person); say(form, "Found. " + person.name + " is on the board: " + person.facts[0][0] + " public repos, " + person.facts[1][0] + " followers.");
+        if (mine !== ticket) return; var person = { name: u.name || u.login, login: u.login, since: "On GitHub since " + u.created_at.slice(0, 4), facts: [[short(u.public_repos), "repos"], [short(u.followers), "followers"], [short(u.following), "following"]], note: u.location ? "Location: " + u.location : "Location not given" };
+        drawCork(person); say(form, person.name + " is shown on the board: " + person.facts[0][0] + " public repos, " + person.facts[1][0] + " followers.");
         var face = new Image(); face.crossOrigin = "anonymous"; face.onload = function () { if (mine === ticket) drawCork(person, face); }; face.src = u.avatar_url + (u.avatar_url.indexOf("?") < 0 ? "?" : "&") + "s=240";
-      }).catch(function (err) { if (mine === ticket) say(form, err instanceof TypeError ? "Couldn't reach GitHub. Check your connection?" : err.message); });
+      }).catch(function (err) { if (mine === ticket) say(form, err instanceof TypeError ? "GitHub could not be reached. Please check your connection." : err.message); });
     });
   }
 
@@ -159,11 +159,10 @@ var Rooms = (function () {
   }
   function press(k) { tone(k.midi); k.until = performance.now() + 170; toy.wake(); }
   function piano(box) {
-    var label = $("[data-label]", box), near = false;
-    label.addEventListener("click", function () { toy.labelled = !toy.labelled; label.setAttribute("aria-pressed", toy.labelled); label.textContent = toy.labelled ? "Labelled" : "Label the keys"; letters(); say(box, toy.labelled ? "They're H, J and K. The black keys already showed theirs, so I made the white ones do the same and added a test." : "The last three white keys had no letter. Click the piano, or type A to K to play it."); });
+    var label = $("[data-label]", box);
+    label.addEventListener("click", function () { toy.labelled = !toy.labelled; label.setAttribute("aria-pressed", toy.labelled); label.textContent = toy.labelled ? "Fix applied" : "Apply the fix"; letters(); say(box, toy.labelled ? "The fix labels H, J and K, as the black keys already were, and adds a test. While a button here has focus, the keys A to K play the piano." : "The last three white keys showed no shortcut letter. Click the piano to play it."); });
     $("[data-scale]", box).addEventListener("click", function () { WHITE.forEach(function (_, i) { setTimeout(function () { press(toy.keys[i]); }, i * 210); }); });
-    if ("IntersectionObserver" in window) new IntersectionObserver(function (e) { near = e[0].isIntersecting; }, { threshold: 0.35 }).observe($("#open-source"));
-    addEventListener("keydown", function (e) { if (!near || e.repeat || e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return; var k = toy.keys.filter(function (k) { return k.letter === e.key.toUpperCase(); })[0]; if (k) press(k); });
+    addEventListener("keydown", function (e) { if (!box.contains(document.activeElement) || e.repeat || e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return; var k = toy.keys.filter(function (k) { return k.letter === e.key.toUpperCase(); })[0]; if (k) press(k); });
   }
 
   /* ---- ground floor: hand-painted signs --------------------------------- */
@@ -174,7 +173,7 @@ var Rooms = (function () {
     }); show("signs", g);
   }
 
-  /* ---- the roof: Devang's room, and a game of cricket --------------- */
+  /* ---- the roof: Devang's room --------------- */
   function drawRoom() {
     var g = sheet(1168, 224); g.fillStyle = "#c8432f"; g.fillRect(0, 0, 1168, 224); g.strokeStyle = "#f2c84b"; g.lineWidth = 8; g.strokeRect(14, 14, 1140, 196); // the name board
     g.textAlign = "left"; g.font = "740 138px " + FONT; g.fillStyle = "#6b1d14"; g.fillText("Devang Sharma", 54, 166, 760); g.fillStyle = "#fff6df"; g.fillText("Devang Sharma", 46, 158, 760);
@@ -199,26 +198,12 @@ var Rooms = (function () {
 
     g = sheet(360, 224); g.fillStyle = "#141a2a"; g.fillRect(0, 0, 360, 224); [[0, 90, "#e58ac0"], [1, 150, "#7fd1c0"], [1, 200, "#f2c84b"], [2, 120, "#dfe6f2"], [2, 176, "#7fd1c0"], [1, 60, "#e58ac0"], [0, 40, "#dfe6f2"]].forEach(function (l, i) { g.fillStyle = l[2]; g.fillRect(24 + l[0] * 26, 26 + i * 25, l[1], 11); }); show("laptop", g);
   }
-  var RUNS = { 6: "Six. That one's on the next roof.", 4: "Four, all the way to the wall.", 1: "Got a bit of bat on it. One run." };
-  function cricket(box) {
-    var button = $("button", box), C = toy.cricket;
-    function tally() { return " " + C.total + (C.total === 1 ? " run" : " runs") + " off " + C.balls + (C.balls === 1 ? " ball." : " balls."); }
-    function over(text) { C.balls++; button.textContent = "Bowl again"; say(box, text + tally()); }
-    Rooms.miss = function () { C.done = true; over("Bowled."); };
-    button.addEventListener("click", function () {
-      var now = performance.now(), age = (now - C.bowled) / 1000;
-      if (C.bowled && !C.done && !C.runs && age < C.arrive) { // a swing: how close to the right moment was it?
-        if (C.swung) return; C.swung = now; var off = Math.abs(age - C.arrive * 0.88), runs = off < 0.09 ? 6 : off < 0.18 ? 4 : off < 0.3 ? 1 : 0; if (runs) { C.runs = runs; C.total += runs; over(RUNS[runs]); }
-      } else { C.bowled = now; C.swung = 0; C.runs = 0; C.done = false; button.textContent = "Hit"; }
-      toy.wake();
-    });
+  function start() { chalkboard($('[data-toy="board"]')); cities($('[data-toy="cities"]')); cork($('[data-toy="cork"]')); piano($('[data-toy="piano"]')); printer($('[data-toy="bills"]')); }
+  /* The pictures need the font, but a slow font must not hold up the building */
+  function paint(e) {
+    engine = e; var font = document.fonts && document.fonts.load ? Promise.all(["500", "640", "760"].map(function (w) { return document.fonts.load(w + ' 40px "Anek Latin"'); })) : null;
+    var jobs = [function () { drawBoard(plugged ? 1 : 0); }, function () { drawCork(EMPTY); }, letters, signs, drawRoom].concat(TOTALS.map(function (t, i) { return function () { drawBill(i, t, "Attempt " + (i + 1)); }; }));
+    return Promise.race([font, new Promise(function (ok) { setTimeout(ok, 2500); })]).catch(function () {}).then(function () { return jobs.reduce(function (p, job) { return p.then(function () { return new Promise(function (ok) { setTimeout(function () { job(); ok(); }, 0); }); }); }, Promise.resolve()); });
   }
-
-  function start(e) {
-    engine = e; cricket($('[data-toy="cricket"]')); chalkboard($('[data-toy="board"]')); cities($('[data-toy="cities"]')); cork($('[data-toy="cork"]')); piano($('[data-toy="piano"]')); printer($('[data-toy="bills"]'));
-    function paint() { drawBoard(plugged ? 1 : 0); drawCork(EMPTY); letters(); signs(); drawRoom(); }
-    paint(); drawBill(1, TOTALS[1], "Same words, try 2"); drawBill(2, TOTALS[2], "Same words, try 3");
-    if (document.fonts && document.fonts.load) Promise.all(["500", "640", "760"].map(function (w) { return document.fonts.load(w + ' 40px "Anek Latin"'); })).then(function () { paint(); drawBill(0, TOTALS[0], "Same words, try 1"); });
-  }
-  return { start: start, toy: toy, press: press, weather: weather, clock: clock, city: function () {}, leaveCity: function () {}, miss: function () {} };
+  return { start: start, paint: paint, toy: toy, press: press, weather: weather, clock: clock, city: function () {}, leaveCity: function () {} };
 })();

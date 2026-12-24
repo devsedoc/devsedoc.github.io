@@ -4,21 +4,41 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Devang Sharma | Full-Stack Web Developer</title>
-  <meta name="description" content="Devang Sharma, full-stack developer in Bengaluru. React, TypeScript, Node.js, MongoDB and the Gemini API. Ride down a building where every room is a project. Looking for a full-stack internship, remote or in Bengaluru.">
+  <meta name="description" content="Devang Sharma, full-stack developer in Bengaluru. Projects in React, TypeScript, Node.js, MongoDB and the Gemini API, and merged open-source contributions. Seeking a full-stack internship, remote or in Bengaluru.">
   <meta name="author" content="Devang Sharma">
   <link rel="canonical" href="https://devsedoc.github.io/">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://devsedoc.github.io/">
-  <meta property="og:title" content="Devang Sharma, building web apps in Bengaluru">
-  <meta property="og:description" content="A building in Bengaluru where every room is a project, under the city's live sky.">
+  <meta property="og:title" content="Devang Sharma, full-stack web developer">
+  <meta property="og:description" content="Projects, open-source contributions and technical skills. Seeking a full-stack internship, remote or in Bengaluru.">
   <meta property="og:image" content="https://devsedoc.github.io/img/share.jpg">
+  <meta property="og:image:alt" content="A cutaway 3D building in Bengaluru with one room for each project">
   <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.ico" sizes="32x32">
   <link rel="icon" href="img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="img/icon-180.png">
   <link rel="preload" href="fonts/anek.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="img/light.webp" as="image" type="image/webp">
   <link rel="stylesheet" href="style.css">
-  <script src="light.js"></script>
-  <script>/* the right ink for this hour, before the first paint */ document.documentElement.className = "js" + (Light.at(Light.now(), { cover: 0.35, rain: 0 }).dark ? " dark" : "");</script>
+  <script>/* the right ink for this hour in Bengaluru, before the first paint */ (function (m) { document.documentElement.className = m < 389 || m >= 1092 ? "js dark" : "js"; })((Date.now() / 6e4 + 330) % 1440);</script>
+  <script defer src="light.js"></script>
+  <script defer src="kit.js"></script>
+  <script defer src="building.js"></script>
+  <script defer src="engine.js"></script>
+  <script defer src="rooms.js"></script>
+  <script defer src="tour.js"></script>
+  <script defer src="chat.js"></script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "Devang Sharma",
+    "url": "https://devsedoc.github.io/",
+    "jobTitle": "Full-stack web developer",
+    "address": { "@type": "PostalAddress", "addressLocality": "Bengaluru", "addressCountry": "IN" },
+    "affiliation": { "@type": "CollegeOrUniversity", "name": "Dayananda Sagar College of Engineering" },
+    "sameAs": ["https://github.com/devsedoc", "https://www.linkedin.com/in/devangsharmaa/"]
+  }
+  </script>
 </head>
 
 <body>
@@ -29,31 +49,41 @@
 
   <header class="top">
     <a class="top__name" href="#top" aria-label="Devang Sharma, back to top">Devang Sharma</a>
-    <div class="clock">
-      <label class="visually-hidden" for="hour">Time of day in the scene</label>
-      <input id="hour" type="range" min="0" max="1435" step="5" value="720">
-      <output class="clock__time" for="hour">12:00 pm</output>
-      <button class="clock__live" type="button" hidden>Reset<span class="visually-hidden"> the time and weather</span></button>
-      <button class="clock__rain" type="button" aria-pressed="false">Rain</button>
-    </div>
-    <nav class="top__nav" aria-label="Sections">
+    <button class="top__menu" type="button" data-menu aria-expanded="false" aria-controls="menu">Menu</button>
+    <nav class="top__nav" id="menu" aria-label="Sections">
       <ul>
-        <li><a href="#work">Work</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="#work">Projects</a></li>
+        <li><a href="#open-source">Open source</a></li>
         <li><a href="#skills">Skills</a></li>
         <li><a href="#contact">Contact</a></li>
+        <li><a href="https://drive.google.com/file/d/1S_Kn_4mSB1bEER8DArTwMffXhNS050Y7/view?usp=sharing" target="_blank" rel="noopener noreferrer">Resume<span class="visually-hidden"> (opens in a new tab)</span></a></li>
       </ul>
     </nav>
+    <!-- Settings for the 3D scene: time, weather and movement -->
+    <div class="scene">
+      <button class="scene__open" type="button" data-menu aria-expanded="false" aria-controls="scene">Scene</button>
+      <div class="scene__panel" id="scene" role="group" aria-label="Scene settings">
+        <div class="scene__time"><label for="hour">Time of day</label> <output class="clock__time" for="hour">12:00 pm</output></div>
+        <input id="hour" type="range" min="0" max="1435" step="5" value="720">
+        <div class="scene__row">
+          <button class="clock__rain" type="button" aria-pressed="false">Rain</button>
+          <button class="scene__pause" type="button" aria-pressed="false">Pause motion</button>
+          <button class="clock__live" type="button" hidden>Reset<span class="visually-hidden"> the time and weather</span></button>
+        </div>
+      </div>
+    </div>
   </header>
 
   <!-- The lift: one button per floor -->
-  <nav class="lift" aria-label="Floors">
-    <a href="#about" aria-label="Terrace: about"><b>T</b><span>About</span></a>
-    <a href="#modelthrift" aria-label="Fifth floor: ModelThrift"><b>5</b><span>ModelThrift</span></a>
-    <a href="#learnloop" aria-label="Fourth floor: Learnloop"><b>4</b><span>Learnloop</span></a>
-    <a href="#skycast" aria-label="Third floor: Skycast"><b>3</b><span>Skycast</span></a>
-    <a href="#devdetective" aria-label="Second floor: DevDetective"><b>2</b><span>DevDetective</span></a>
-    <a href="#open-source" aria-label="First floor: open source"><b>1</b><span>Open source</span></a>
-    <a href="#skills" aria-label="Ground floor: skills"><b>G</b><span>Skills</span></a>
+  <nav class="lift" aria-label="Building floors">
+    <a href="#about" aria-label="About"><b>T</b><span>About</span></a>
+    <a href="#modelthrift" aria-label="ModelThrift"><b>5</b><span>ModelThrift</span></a>
+    <a href="#learnloop" aria-label="Learnloop"><b>4</b><span>Learnloop</span></a>
+    <a href="#skycast" aria-label="Skycast"><b>3</b><span>Skycast</span></a>
+    <a href="#devdetective" aria-label="DevDetective"><b>2</b><span>DevDetective</span></a>
+    <a href="#open-source" aria-label="Open source"><b>1</b><span>Open source</span></a>
+    <a href="#skills" aria-label="Skills"><b>G</b><span>Skills</span></a>
   </nav>
 
   <main id="main">
@@ -61,26 +91,27 @@
     <!-- data-stop names the camera position in tour.js -->
     <section class="stop stop--hero" id="top" data-stop="hero" aria-labelledby="hello">
       <div class="say">
-        <h1 id="hello"><span data-greeting>Hello</span> from Bengaluru, <span class="me">I'm Devang Sharma</span></h1>
-        <p class="lede">I'm a third-year Computer Science and Business Systems student at DSCE, Bengaluru, graduating in 2028. I build full-stack web apps and have <a href="#open-source">3 merged fixes in Music Blocks</a>, an open-source app. I'm looking for a full-stack internship, remote or in Bengaluru.</p>
+        <h1 id="hello">Devang Sharma</h1>
+        <p class="role">Full-stack web developer</p>
+        <p class="lede">I am a third-year Computer Science and Business Systems student who builds full-stack web applications, with <a href="#open-source">three merged fixes in Music Blocks</a>, an open-source project. I am seeking a full-stack internship, remote or in Bengaluru.</p>
         <div class="actions">
-          <a class="btn btn--solid" href="#work">See the work</a>
+          <a class="btn btn--solid" href="#work">View projects</a>
           <a class="btn" href="https://drive.google.com/file/d/1S_Kn_4mSB1bEER8DArTwMffXhNS050Y7/view?usp=sharing" target="_blank" rel="noopener noreferrer">Resume<span class="visually-hidden"> (opens in a new tab)</span></a>
         </div>
-        <p class="outside"><span class="outside__kn" lang="kn">ಬೆಂಗಳೂರು</span> <span data-weather>This building runs on Bengaluru time</span></p>
+        <p class="outside" data-weather></p>
       </div>
     </section>
 
     <section class="stop" id="about" data-stop="roof" aria-labelledby="about-title">
       <div class="say">
-        <h2 id="about-title">I'm from Agra, and I came to Bengaluru to study</h2>
-        <p>I'm in my third year of Computer Science and Business Systems at DSCE. If I lived on this roof, this would be my room: cricket and football, music, games, and a shelf of anime, films and books. The little Taj on the shelf is for home.</p>
-        <p>I like reading a codebase end to end. On Learnloop I followed signup from the React form, through the Express API, into MongoDB, and found security bugs on the way.</p>
-        <p>I use AI coding tools every day and put the Gemini API inside my own apps. I learned Next.js and PostgreSQL by building <a href="#modelthrift">ModelThrift</a>, and I fix bugs in <a href="#open-source">Music Blocks</a>, an open-source app.</p>
-        <div class="toy toy--cricket" data-toy="cricket">
-          <p class="toy__say" aria-live="polite">Fancy a game? Bowl, then hit it just before it reaches the stumps.</p>
-          <button class="btn btn--toy" type="button">Bowl</button>
-        </div>
+        <h2 id="about-title">About</h2>
+        <p>I work across the stack, from React interfaces to Node.js services and databases, and have integrated the Gemini API into two live applications. I learned Next.js and PostgreSQL by building <a href="#modelthrift">ModelThrift</a>.</p>
+        <p>I learn a codebase by following it from end to end. On Learnloop, I traced signup from the React form through the Express API to MongoDB, and found and fixed security flaws along the way. I also use AI coding tools every day.</p>
+        <dl class="facts">
+          <div><dt>Education</dt><dd>Computer Science and Business Systems, Dayananda Sagar College of Engineering, Bengaluru. Graduating in 2028</dd></div>
+          <div><dt>Location</dt><dd>Bengaluru, originally from Agra</dd></div>
+          <div><dt>Interests</dt><dd>Cricket, football, music, gaming, anime, films and books</dd></div>
+        </dl>
       </div>
     </section>
 
@@ -91,27 +122,27 @@
         <div class="stop" data-stop="thrift">
           <div class="say">
             <h2 id="t-modelthrift">ModelThrift</h2>
-            <p>Shows teams what they spend on LLM APIs each month and how much cheaper models, caching, batching and routing would save, using list prices for 25 models from 6 providers. Built with help from AI coding tools.</p>
+            <p>Shows teams what they spend on LLM APIs each month, and how much cheaper models, caching, batching and routing would save. It uses list prices for 25 models from 6 providers. Built with the help of AI coding tools.</p>
             <p class="links">
-              <a class="btn btn--solid" href="https://modelthrift.vercel.app" target="_blank" rel="noopener noreferrer">Visit<span class="visually-hidden"> ModelThrift (opens in a new tab)</span></a>
+              <a class="btn btn--solid" href="https://modelthrift.vercel.app" target="_blank" rel="noopener noreferrer">Live site<span class="visually-hidden">: ModelThrift (opens in a new tab)</span></a>
               <a class="btn" href="https://www.youtube.com/watch?v=AaVxza98kHQ" target="_blank" rel="noopener noreferrer">Demo video<span class="visually-hidden">: ModelThrift on YouTube (opens in a new tab)</span></a>
-              <a class="btn" href="https://github.com/devsedoc/llm-cost-optimizer" target="_blank" rel="noopener noreferrer">Code<span class="visually-hidden">: ModelThrift on GitHub (opens in a new tab)</span></a>
+              <a class="btn" href="https://github.com/devsedoc/llm-cost-optimizer" target="_blank" rel="noopener noreferrer">Source code<span class="visually-hidden">: ModelThrift on GitHub (opens in a new tab)</span></a>
             </p>
             <div class="toy" data-toy="bills">
-              <p class="toy__say" aria-live="polite">I described the same workload three times and got three different bills. Print them.</p>
-              <button class="btn btn--toy" type="button" data-print>Print a bill</button>
-              <button class="btn btn--toy" type="button" data-fix aria-pressed="false">Fix the bill</button>
+              <p class="toy__say" aria-live="polite">The same workload description, submitted three times, returned three different monthly costs. Print each result to compare them.</p>
+              <button class="btn btn--toy" type="button" data-print>Print a result</button>
+              <button class="btn btn--toy" type="button" data-fix aria-pressed="false">Apply the fix</button>
             </div>
           </div>
         </div>
         <div class="stop stop--sheet sheet--thrift" data-stop="thriftClose">
           <div class="sheet">
-            <h3>What I did on it</h3>
+            <h3>Key contributions</h3>
             <ul class="did">
-              <li><b>A plain-English box</b> Describe how your team uses AI and Gemini fills in the form, checked against a schema, with guessed values marked. The form still works if the AI fails.</li>
-              <li><b>One bill, not three</b> The same description gave $2,182, $2,475 and $847. I tightened the prompt and moved the token maths into code.</li>
-              <li><b>Reports</b> Shareable, saved in Postgres and sent by email, with a $5 daily cap on AI spending.</li>
-              <li><b>123 tests</b> 114 unit and 9 in the browser, run in CI on every push.</li>
+              <li><b>Plain-language input</b> A team describes how it uses AI and Gemini completes the form. The output is checked against a schema and estimated values are marked. The form still works if the AI fails.</li>
+              <li><b>Consistent results</b> The same description returned $2,182, $2,475 and $847. I tightened the prompt and moved the token calculations into code.</li>
+              <li><b>Reports and cost control</b> Reports are saved in PostgreSQL, shared by link and sent by email. AI spending is capped at $5 a day.</li>
+              <li><b>Testing</b> Wrote 123 tests, 114 unit and 9 in the browser, which run in CI on every push.</li>
             </ul>
             <p class="stack">Next.js, TypeScript, PostgreSQL, Gemini API, Vitest, Vercel</p>
           </div>
@@ -123,26 +154,26 @@
         <div class="stop" data-stop="learn">
           <div class="say">
             <h2 id="t-learnloop">Learnloop</h2>
-            <p>A MERN course platform with separate student and instructor roles: course creation, enrollment, progress tracking and ratings. I built it while following a MERN course, then redesigned and extended it on my own.</p>
+            <p>A MERN course platform with separate student and instructor roles, covering course creation, enrolment, progress tracking and ratings. I built the first version while following a MERN course, then redesigned and extended it independently.</p>
             <p class="links">
-              <a class="btn btn--solid" href="https://learnloop-devsedoc.vercel.app" target="_blank" rel="noopener noreferrer">Visit<span class="visually-hidden"> Learnloop (opens in a new tab)</span></a>
-              <a class="btn" href="https://github.com/devsedoc/learnloop" target="_blank" rel="noopener noreferrer">Code<span class="visually-hidden">: Learnloop on GitHub (opens in a new tab)</span></a>
+              <a class="btn btn--solid" href="https://learnloop-devsedoc.vercel.app" target="_blank" rel="noopener noreferrer">Live site<span class="visually-hidden">: Learnloop (opens in a new tab)</span></a>
+              <a class="btn" href="https://github.com/devsedoc/learnloop" target="_blank" rel="noopener noreferrer">Source code<span class="visually-hidden">: Learnloop on GitHub (opens in a new tab)</span></a>
             </p>
             <div class="toy" data-toy="board">
-              <p class="toy__say" aria-live="polite">In the course project it grew from, signup sent the whole user back, password hash and all. It's on the chalkboard.</p>
-              <button class="btn btn--toy" type="button">Plug the leak</button>
+              <p class="toy__say" aria-live="polite">In the original course project, signup returned the full user record, including the password hash. The board shows that response.</p>
+              <button class="btn btn--toy" type="button">Apply the fix</button>
             </div>
           </div>
         </div>
         <div class="stop stop--sheet sheet--learn" data-stop="learnClose">
           <div class="sheet">
-            <h3>What I did on it</h3>
+            <h3>Key contributions</h3>
             <ul class="did">
-              <li><b>AI drafting</b> An instructor-only Express route sends the course title to the Gemini API and gets back a description and learning points as schema-validated JSON. The API key stays on the server.</li>
-              <li><b>Security</b> Closed holes in the original project: anyone could sign up as an admin or delete a course without logging in, course videos were open to people who hadn't enrolled, and the API sent back password hashes.</li>
-              <li><b>Signup, traced</b> OTP email, bcrypt hashing and JWT login across React, Express and MongoDB, plus the role-based middleware that protects student and instructor routes.</li>
-              <li><b>Deployment</b> Fixed it on Vercel and Render, verified Razorpay checkout on the server with HMAC, and moved email to the Gmail API after Render blocked SMTP ports.</li>
-              <li><b>Redesign</b> Every page, a course player that works on phones, and fixes to the forms, checkout and catalogue API.</li>
+              <li><b>AI course drafting</b> An instructor-only Express route sends the course title to the Gemini API and returns a description and learning points as schema-validated JSON. The API key stays on the server.</li>
+              <li><b>Security</b> Fixed flaws in the original project: anyone could register as an administrator or delete a course without signing in, course videos were open to people who had not enrolled, and the API returned password hashes.</li>
+              <li><b>Authentication</b> Traced OTP email, bcrypt hashing and JWT login across React, Express and MongoDB, and the role-based middleware that protects student and instructor routes.</li>
+              <li><b>Deployment and payments</b> Corrected the setup on Vercel and Render, verified Razorpay checkout on the server with HMAC, and moved email to the Gmail API because Render blocks SMTP ports.</li>
+              <li><b>Redesign</b> Redesigned every page, made the course player work on phones, and fixed the forms, checkout and catalogue API.</li>
             </ul>
             <p class="stack">React, Redux Toolkit, Tailwind CSS, Node.js, Express, MongoDB, JWT, Gemini API, Razorpay, Cloudinary</p>
           </div>
@@ -154,13 +185,13 @@
         <div class="stop" data-stop="sky">
           <div class="say">
             <h2 id="t-skycast">Skycast</h2>
-            <p>A weather app: search any city or use your location to see the weather now, the next 24 hours and the next 7 days. It runs on the free Open-Meteo API, and so does the sky on this page.</p>
+            <p>A weather application that shows current conditions, the next 24 hours and the next 7 days for any city or the user's location. It uses the Open-Meteo API, which also supplies the sky on this page.</p>
             <p class="links">
-              <a class="btn btn--solid" href="https://devsedoc.github.io/skycast/" target="_blank" rel="noopener noreferrer">Visit<span class="visually-hidden"> Skycast (opens in a new tab)</span></a>
-              <a class="btn" href="https://github.com/devsedoc/skycast" target="_blank" rel="noopener noreferrer">Code<span class="visually-hidden">: Skycast on GitHub (opens in a new tab)</span></a>
+              <a class="btn btn--solid" href="https://devsedoc.github.io/skycast/" target="_blank" rel="noopener noreferrer">Live site<span class="visually-hidden">: Skycast (opens in a new tab)</span></a>
+              <a class="btn" href="https://github.com/devsedoc/skycast" target="_blank" rel="noopener noreferrer">Source code<span class="visually-hidden">: Skycast on GitHub (opens in a new tab)</span></a>
             </p>
             <div class="toy" data-toy="cities">
-              <p class="toy__say" aria-live="polite">Pick a city and look out of the window. Its real weather and local time come here.</p>
+              <p class="toy__say" aria-live="polite">Select a city to show its current weather and local time in the scene.</p>
               <div class="toy__row" role="group" aria-label="Show the sky over">
                 <button class="btn btn--toy" type="button" aria-pressed="false" data-city="51.51,-0.13">London</button>
                 <button class="btn btn--toy" type="button" aria-pressed="false" data-city="40.71,-74.01">New York</button>
@@ -172,12 +203,12 @@
         </div>
         <div class="stop stop--sheet sheet--sky" data-stop="skyClose">
           <div class="sheet">
-            <h3>What I did on it</h3>
+            <h3>Key contributions</h3>
             <ul class="did">
-              <li><b>City search</b> A keyboard-navigable ARIA combobox with debounced autocomplete.</li>
-              <li><b>Clear errors</b> City not found, network failure and location denied each say what happened.</li>
-              <li><b>It remembers</b> Favourites, recent searches and the &deg;C or &deg;F choice live in localStorage.</li>
-              <li><b>Tested</b> Unit tests with Vitest, deployed with GitHub Actions to GitHub Pages.</li>
+              <li><b>Accessible search</b> A keyboard-navigable ARIA combobox with debounced autocomplete.</li>
+              <li><b>Error handling</b> A clear message for a city not found, a network failure and a denied location request.</li>
+              <li><b>Saved preferences</b> Favourites, recent searches and the &deg;C or &deg;F choice are kept in localStorage.</li>
+              <li><b>Testing and deployment</b> Unit tests with Vitest, deployed with GitHub Actions to GitHub Pages.</li>
             </ul>
             <p class="stack">React, TypeScript, Vite, Vitest, Open-Meteo API, Geolocation API</p>
           </div>
@@ -189,28 +220,28 @@
         <div class="stop" data-stop="detective">
           <div class="say">
             <h2 id="t-devdetective">DevDetective</h2>
-            <p>Type a GitHub username, get their profile. Written in vanilla JavaScript on top of the GitHub REST API, with error handling for users that don't exist, a dark mode and a responsive layout.</p>
+            <p>Finds a GitHub user and presents their profile. It is written in plain JavaScript on the GitHub REST API, without a framework.</p>
             <p class="links">
-              <a class="btn btn--solid" href="https://devsedoc.github.io/DevDetective" target="_blank" rel="noopener noreferrer">Visit<span class="visually-hidden"> DevDetective (opens in a new tab)</span></a>
-              <a class="btn" href="https://github.com/devsedoc/DevDetective" target="_blank" rel="noopener noreferrer">Code<span class="visually-hidden">: DevDetective on GitHub (opens in a new tab)</span></a>
+              <a class="btn btn--solid" href="https://devsedoc.github.io/DevDetective" target="_blank" rel="noopener noreferrer">Live site<span class="visually-hidden">: DevDetective (opens in a new tab)</span></a>
+              <a class="btn" href="https://github.com/devsedoc/DevDetective" target="_blank" rel="noopener noreferrer">Source code<span class="visually-hidden">: DevDetective on GitHub (opens in a new tab)</span></a>
             </p>
             <form class="toy" data-toy="cork">
-              <p class="toy__say" aria-live="polite">Put a GitHub user on the board. It asks GitHub, the same way the app does.</p>
+              <p class="toy__say" aria-live="polite">Enter a GitHub username to show the profile on the board. The lookup uses the same GitHub API as the application.</p>
               <div class="toy__row">
                 <label class="visually-hidden" for="who">GitHub username</label>
                 <input id="who" name="who" type="text" maxlength="39" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="octocat">
-                <button class="btn btn--toy" type="submit">Pin it up</button>
+                <button class="btn btn--toy" type="submit">Look up</button>
               </div>
             </form>
           </div>
         </div>
         <div class="stop stop--sheet sheet--detective" data-stop="detectiveClose">
           <div class="sheet">
-            <h3>What's in it</h3>
+            <h3>Key features</h3>
             <ul class="did">
-              <li><b>No framework</b> JavaScript, HTML and CSS, talking to the GitHub REST API directly.</li>
-              <li><b>Missing people</b> A username that doesn't exist gets a clear message, not a blank card.</li>
-              <li><b>Day and night</b> A dark mode, and a layout that works on phones.</li>
+              <li><b>No framework</b> JavaScript, HTML and CSS, calling the GitHub REST API directly.</li>
+              <li><b>Error handling</b> A clear message when a username does not exist.</li>
+              <li><b>Interface</b> A dark mode and a responsive layout.</li>
             </ul>
             <p class="stack">JavaScript, HTML, CSS, GitHub REST API</p>
           </div>
@@ -220,17 +251,17 @@
       <!-- FIRST FLOOR: Music Blocks, a music room -->
       <section class="stop" id="open-source" data-stop="music" aria-labelledby="t-music">
         <div class="say">
-          <h2 id="t-music">Open source, three fixes merged</h2>
-          <p>Three of my fixes are now part of Music Blocks, the Sugar Labs app that teaches programming through music. One more is under review.</p>
+          <h2 id="t-music">Open-source contributions</h2>
+          <p>Music Blocks is the Sugar Labs application that teaches programming through music. Three of my fixes have been merged and one is under review.</p>
           <ul class="prs">
-            <li><a href="https://github.com/sugarlabs/musicblocks/pull/11484" target="_blank" rel="noopener noreferrer"><b>Merged:</b> stop a note check from crashing on numbers<span class="visually-hidden"> (opens in a new tab)</span></a></li>
-            <li><a href="https://github.com/sugarlabs/musicblocks/pull/11543" target="_blank" rel="noopener noreferrer"><b>Merged:</b> show the shortcut letter on keys that looked blank<span class="visually-hidden"> (opens in a new tab)</span></a></li>
-            <li><a href="https://github.com/sugarlabs/musicblocks/pull/11547" target="_blank" rel="noopener noreferrer"><b>Merged:</b> translate the chord presets that stayed in English<span class="visually-hidden"> (opens in a new tab)</span></a></li>
+            <li><a href="https://github.com/sugarlabs/musicblocks/pull/11484" target="_blank" rel="noopener noreferrer"><b>Merged:</b> prevent a crash when a note check receives a number<span class="visually-hidden"> (opens in a new tab)</span></a></li>
+            <li><a href="https://github.com/sugarlabs/musicblocks/pull/11543" target="_blank" rel="noopener noreferrer"><b>Merged:</b> show the shortcut letter on blank piano keys<span class="visually-hidden"> (opens in a new tab)</span></a></li>
+            <li><a href="https://github.com/sugarlabs/musicblocks/pull/11547" target="_blank" rel="noopener noreferrer"><b>Merged:</b> translate chord presets that remained in English<span class="visually-hidden"> (opens in a new tab)</span></a></li>
             <li><a href="https://github.com/sugarlabs/musicblocks/pull/11591" target="_blank" rel="noopener noreferrer"><b>Under review:</b> keep long translated labels inside their blocks<span class="visually-hidden"> (opens in a new tab)</span></a></li>
           </ul>
           <div class="toy" data-toy="piano">
-            <p class="toy__say" aria-live="polite">The last three white keys had no letter. Click the piano, or type A to K to play it.</p>
-            <button class="btn btn--toy" type="button" data-label aria-pressed="false">Label the keys</button>
+            <p class="toy__say" aria-live="polite">The last three white keys showed no shortcut letter. Click the piano to play it.</p>
+            <button class="btn btn--toy" type="button" data-label aria-pressed="false">Apply the fix</button>
             <button class="btn btn--toy" type="button" data-scale>Play a scale</button>
           </div>
         </div>
@@ -240,24 +271,24 @@
     <!-- GROUND FLOOR: skills, six shops -->
     <section class="stop" id="skills" data-stop="shops" aria-labelledby="skills-title">
       <div class="say">
-        <h2 id="skills-title">What I work with</h2>
+        <h2 id="skills-title">Technical skills</h2>
         <dl class="skills">
           <div><dt>AI</dt><dd>Gemini API, LLM integration, structured JSON outputs, prompt engineering, AI coding tools</dd></div>
-          <div><dt>Frontend</dt><dd>React, Redux Toolkit, React Router, Next.js (used in ModelThrift), Tailwind CSS, Vite, HTML and CSS</dd></div>
+          <div><dt>Frontend</dt><dd>React, Redux Toolkit, React Router, Next.js, Tailwind CSS, Vite, HTML and CSS</dd></div>
           <div><dt>Backend</dt><dd>Node.js, Express.js, REST APIs, JWT authentication</dd></div>
-          <div><dt>Database</dt><dd>MongoDB, Mongoose, PostgreSQL (used in ModelThrift)</dd></div>
+          <div><dt>Database</dt><dd>MongoDB, Mongoose, PostgreSQL</dd></div>
           <div><dt>Languages</dt><dd>JavaScript, TypeScript, Python, C++</dd></div>
           <div><dt>Tools</dt><dd>Vitest, Jest, Git and GitHub, GitHub Actions, Vercel, Render</dd></div>
         </dl>
-        <p class="small-start">I started small, with <a href="https://github.com/devsedoc/razorpayClone" target="_blank" rel="noopener noreferrer">a copy of the Razorpay page</a>, <a href="https://github.com/devsedoc/tictactoe" target="_blank" rel="noopener noreferrer">tic-tac-toe</a> and <a href="https://github.com/devsedoc/password-generator" target="_blank" rel="noopener noreferrer">a password generator</a>.</p>
+        <p class="small-start">Earlier projects: <a href="https://github.com/devsedoc/razorpayClone" target="_blank" rel="noopener noreferrer">Razorpay page replica</a>, <a href="https://github.com/devsedoc/tictactoe" target="_blank" rel="noopener noreferrer">tic-tac-toe</a>, <a href="https://github.com/devsedoc/password-generator" target="_blank" rel="noopener noreferrer">password generator</a>.</p>
       </div>
     </section>
 
     <!-- THE STREET: contact -->
     <section class="stop stop--street" id="contact" data-stop="street" aria-labelledby="contact-title">
       <div class="say">
-        <h2 id="contact-title">You've reached the street. Say hello</h2>
-        <p>I'm looking for a full-stack internship, remote or in Bengaluru. If you have one, or just want to talk about code or cricket, email me. I'd like to hear from you.</p>
+        <h2 id="contact-title">Contact</h2>
+        <p>I am seeking a full-stack internship, remote or in Bengaluru, and would welcome a conversation about a role or a project. Please contact me by email.</p>
         <a class="email" href="mailto:devaangsharmaa@gmail.com">devaangsharmaa<wbr>@gmail.com</a>
         <ul class="links">
           <li><a class="btn" href="https://github.com/devsedoc" target="_blank" rel="noopener noreferrer">GitHub<span class="visually-hidden"> (opens in a new tab)</span></a></li>
@@ -266,8 +297,8 @@
         </ul>
         <footer class="foot">
           <p>&copy; <span id="year">2026</span> Devang Sharma</p>
-          <p>Weather by <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo<span class="visually-hidden"> (opens in a new tab)</span></a></p>
-          <p><a href="#top">Back to the top</a></p>
+          <p>Weather data by <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo<span class="visually-hidden"> (opens in a new tab)</span></a></p>
+          <p><a href="#top">Back to top</a></p>
         </footer>
       </div>
     </section>
@@ -301,11 +332,5 @@
     <button class="chat__launcher" id="chat-launcher" type="button" aria-expanded="false" aria-controls="chat-panel">Ask my AI</button>
   </div>
 
-  <script src="kit.js"></script>
-  <script src="building.js"></script>
-  <script src="engine.js"></script>
-  <script src="rooms.js"></script>
-  <script src="tour.js"></script>
-  <script src="chat.js"></script>
 </body>
 </html>
