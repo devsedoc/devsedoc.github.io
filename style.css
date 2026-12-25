@@ -1,7 +1,6 @@
 /* =================================================================
    Devang Sharma portfolio: "The building"
-   The scene is a fixed canvas. On wide windows the page moves one stop
-   at a time; on small ones it scrolls the normal way.
+   The scene is a fixed canvas. The page rests on one stop at a time.
    Words sit on the left of the sky, details on a plain sheet beside the
    room. html.dark means the sky behind is dark.
 
@@ -183,12 +182,12 @@ h1 { font-size: clamp(2.75rem, min(5.6vw, 11vh), 5.75rem); font-stretch: 92%; fo
   html:not(.js) .top__nav { margin: 0; } html:not(.js) .top__nav ul { flex-wrap: wrap; } html:not(.js) .top__nav a { padding-left: 0; }
   .scene__panel { left: 0; right: 0; top: 100%; width: auto; padding: 16px var(--pad); border-width: 0 0 1px; border-radius: 0; box-shadow: none; }
   .lift { display: none; }
-  .stop, .stop--street { display: block; min-height: 0; padding: 54vh 0 0; padding: 54svh 0 0; }
+  .stop, .stop--street { display: block; min-height: 0; padding: 44vh 0 0; padding: 44svh 0 0; }
   .stop--hero { padding: calc(var(--top) + 12px) var(--pad) 0; min-height: 100vh; min-height: 100svh; }
   .stop--hero .say { width: auto; min-width: 0; }
   .stop:not(.stop--hero) .say { width: auto; min-width: 0; padding: 28px var(--pad) 36px; background: var(--card); pointer-events: auto; transition: background-color 400ms; }
   .stop--street .say > p { max-width: none; }
-  .stop--sheet { margin: 0; padding-top: 54vh; padding-top: 54svh; }
+  .stop--sheet { margin: 0; }
   .sheet { width: auto; min-height: 0; padding: 32px var(--pad) 36px; box-shadow: none; }
   .toy__say { min-height: 0; }
   h1 { font-size: clamp(2.5rem, 12.4vw, 4.5rem); }
@@ -217,6 +216,17 @@ h1 { font-size: clamp(2.75rem, min(5.6vw, 11vh), 5.75rem); font-stretch: 92%; fo
   .step .sheet { display: block; left: 0; top: 0; bottom: 0; min-height: 0; width: calc(40vw / var(--fit, 1)); padding: calc(var(--top) / var(--fit, 1) + 20px) clamp(28px, 3.2vw, 56px) 20px calc(var(--pad) / var(--fit, 1)); }
   .step .is-on .say, .step .is-on .sheet { opacity: 1; transition-duration: 280ms, 250ms; }
   .step .stop:not(.is-on) * { pointer-events: none; }
+}
+
+/* On small windows each swipe settles on the next floor: the room above, its
+   words on a card below. Only a card too long for the screen scrolls inside */
+@media screen and (max-width: 860px) {
+  .step { scroll-snap-type: y mandatory; }
+  .step .stop { min-height: 100vh; min-height: 100lvh; scroll-snap-align: start; scroll-snap-stop: always; }
+  .step .stop:not(.stop--hero) { padding-top: var(--room, 44svh); font-size: 1rem; background: linear-gradient(var(--card), var(--card)) no-repeat 0 var(--room, 44svh); }
+  .step .stop:not(.stop--hero) .say, .step .sheet { position: relative; display: block; overflow-y: auto; max-height: calc(100vh - var(--room, 44vh)); max-height: calc(100svh - var(--room, 44svh)); padding-top: 24px; padding-bottom: 24px; }
+  .step .is-long .say, .step .is-long .sheet { -webkit-mask-image: linear-gradient(#000 calc(100% - 36px), transparent); mask-image: linear-gradient(#000 calc(100% - 36px), transparent); }
+  .step .toy { margin-top: 20px; }
 }
 
 /* 11. REDUCED MOTION, NO 3D ---------------------------------------- */

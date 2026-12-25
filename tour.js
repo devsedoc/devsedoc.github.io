@@ -39,9 +39,21 @@
   function nearStop() { return Math.max(0, Math.min(stopsOnPage.length - 1, Math.round(scrollY / stopsOnPage[0].offsetHeight))); }
   function box(el) { return el.querySelector(".say, .sheet"); }
   function goTo(i) { i = Math.max(0, Math.min(stopsOnPage.length - 1, i)); scrollTo({ top: stopsOnPage[i].getBoundingClientRect().top + scrollY, behavior: still.matches ? "auto" : "smooth" }); }
-  /* Long text in a short window gets a little smaller; past that, it scrolls on its own */
+  /* Every stop fits one screen. A wide window makes long words a little smaller. A small one gives
+     them room from the picture, down to 30% of the screen. Past that, the words scroll inside their card */
   function fit() {
-    var on = stepped(); stopsOnPage.forEach(function (el) { var b = box(el), z = 1; b.style.removeProperty("--fit"); while (on && z > 0.8 && b.scrollHeight > b.clientHeight + 1) { z -= 0.03; b.style.setProperty("--fit", z.toFixed(2)); } });
+    var on = stepped(), tall = root.clientHeight, phone = !on && root.classList.contains("step"), low = tall < 480 ? $(".top").offsetHeight : tall * 0.3;
+    function length(b) { return b.lastElementChild.getBoundingClientRect().bottom - b.getBoundingClientRect().top + b.scrollTop + 24; }
+    stopsOnPage.forEach(function (el, i) {
+      var b = box(el), z = 1, long = false; b.style.removeProperty("--fit"); el.style.removeProperty("--room"); el.style.fontSize = b.style.paddingBottom = "";
+      while (on && z > 0.8 && b.scrollHeight > b.clientHeight + 1) { z -= 0.03; b.style.setProperty("--fit", z.toFixed(2)); }
+      if (phone && i) {
+        var need = length(b); if (need > tall - low && need < (tall - low) * 1.12) { el.style.fontSize = "0.9375rem"; need = length(b); }
+        long = need > tall - low + 1; el.style.setProperty("--room", Math.round(Math.max(low, Math.min(tall * 0.44, tall - need))) + "px");
+        var over = b.scrollHeight - b.clientHeight; if (over > 0 && over <= 14) { b.style.paddingBottom = 24 - over - 1 + "px"; long = false; } // a stray pixel would swallow a whole swipe
+      }
+      el.classList.toggle("is-long", long); if (long || (on && b.scrollHeight > b.clientHeight + 1)) b.tabIndex = 0; else b.removeAttribute("tabindex"); // the keyboard can scroll it too
+    });
   }
   function own(e, down) { // is there still text to scroll under the pointer?
     var b = e.target.closest && e.target.closest(".say, .sheet"); return b && b.scrollHeight > b.clientHeight + 2 && (down ? b.scrollTop + b.clientHeight < b.scrollHeight - 2 : b.scrollTop > 2);
@@ -95,7 +107,7 @@
     fit(); var view = innerHeight, max = root.scrollHeight - view;
     path.forEach(function (s, i) {
       var x0, x1, y0, y1;
-      if (small) { x0 = 8; x1 = ww - 8; y0 = headHigh + 8; y1 = view * 0.54 - 10; if (i === 0) { y0 = textEnd = Math.max(view * 0.5, $(".stop--hero .say").getBoundingClientRect().bottom + scrollY + 8); y1 = y0 + view; } }
+      if (small) { x0 = 8; x1 = ww - 8; y0 = headHigh + 8; y1 = box(stopsOnPage[i]).getBoundingClientRect().top - stopsOnPage[i].getBoundingClientRect().top - 10; y1 = Math.max(y1, y0 + 40); if (i === 0) { y0 = textEnd = Math.max(view * 0.5, $(".stop--hero .say").getBoundingClientRect().bottom + scrollY + 8); y1 = y0 + view; } }
       else if (i === 0) { x0 = ww * 0.52; x1 = ww * 0.985; y0 = headHigh + 4; y1 = view - 6; }
       else if (s.close) { x0 = ww * 0.42; x1 = ww - 74; y0 = headHigh + 16; y1 = view - 16; }
       else { x0 = Math.max(ww * 0.36, stopsOnPage[i].querySelector(".say").getBoundingClientRect().right + 22); x1 = ww - 66; y0 = headHigh + 10; y1 = view - 10; }
@@ -103,14 +115,15 @@
       s.dist = hh / (2 * Math.tan(FOV / 2) * unit); s.sx = (x0 + x1) / ww - 1; s.sy = 1 - (y0 + y1) / hh; if (small && i === 0) s.sy = 1 - 2 * (y0 + s.high * unit * 0.5) / hh;
     });
     tops = stopsOnPage.map(function (el, i) { var r = el.getBoundingClientRect(), t = r.top + scrollY; if (stepped()) return t; if (i === 0 || small) return i ? t : 0; var words = el.querySelector("h2, h3").getBoundingClientRect().top + scrollY; return Math.min(t + r.height / 2 - view / 2, words - headHigh - 20); }); // text taller than the window starts at its heading
-    tops[tops.length - 1] = max; for (var i = tops.length - 2; i > 0; i--) tops[i] = Math.min(tops[i], tops[i + 1] - 1);
+    tops[tops.length - 1] = small ? Math.min(max, tops[tops.length - 1]) : max; for (var i = tops.length - 2; i > 0; i--) tops[i] = Math.min(tops[i], tops[i + 1] - 1);
     var h1 = document.createRange(); h1.selectNodeContents($(".stop--hero .say")); wordsEnd = 0; [].forEach.call(h1.getClientRects(), function (b) { if (b.width < ww * 0.9) wordsEnd = Math.max(wordsEnd, b.right / ww); });
   }
   function ease(t) { t = t < 0 ? 0 : t > 1 ? 1 : t; return t * t * (3 - 2 * t); }
   /* Where the page is, in stops: 2.4 means 40% of the way from stop 2 to stop 3 */
   function place(y) {
     var n = tops.length - 1; if (y >= tops[n]) return n; var i = 0; while (i < n - 1 && y >= tops[i + 1]) i++;
-    var t = (y - tops[i]) / (tops[i + 1] - tops[i]); return i + (small && i > 0 ? ease((t - 0.3) / 0.7) : ease(t));
+    if (small && i > 0) return i + ease(1 - (tops[i + 1] - y) / (innerHeight * 0.75)); // the camera waits until the card is well on its way
+    return i + ease((y - tops[i]) / (tops[i + 1] - tops[i]));
   }
 
   /* 2. SPRINGS: exact for any frame length, and they never overshoot -- */
