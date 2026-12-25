@@ -61,8 +61,8 @@
   /* One turn of the wheel, or one swipe on a touchpad, is one stop */
   addEventListener("wheel", function (e) {
     if (!stepped() || e.ctrlKey || !e.deltaY || Math.abs(e.deltaX) > Math.abs(e.deltaY) || (e.target.closest && e.target.closest(".chat")) || own(e, e.deltaY > 0)) return;
-    e.preventDefault(); var now = performance.now(), push = Math.abs(e.deltaY) * (e.deltaMode ? 33 : 1), fresh = now - lastWheel > 160 || push > lastPush * 1.6 + 8;
-    if (now - lastWheel > 160) pushed = 0; lastWheel = now; lastPush = push; if (now < free || !(fresh || pushed)) return; // what is left of the last swipe
+    e.preventDefault(); var now = performance.now(), push = Math.abs(e.deltaY) * (e.deltaMode ? 33 : 1), quiet = e.timeStamp - lastWheel, fresh = quiet > 450 || (quiet > 160 && push >= lastPush) || push > lastPush * 1.6 + 8; // a swipe only fades, so weaker movement after a hiccup is still the same swipe
+    if (fresh && quiet > 160) pushed = 0; lastWheel = e.timeStamp; lastPush = push; if (now < free || !(fresh || pushed)) return; // what is left of the last swipe
     pushed += e.deltaY; if (Math.abs(pushed) < 24) return; var way = pushed > 0 ? 1 : -1; pushed = 0; free = now + 620; goTo(nearStop() + way);
   }, { passive: false });
   addEventListener("keydown", function (e) {
